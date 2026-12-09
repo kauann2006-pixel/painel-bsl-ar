@@ -432,9 +432,9 @@ label[for=ms],label[for=d]{display:none!important}
         <p class="lds" id="rdS">Toque no botão e aponte o celular para o chão.</p>
         <button class="btn hb1 rdb" id="openAR"><span>Ver o painel no meu espaço</span><span class="arr" aria-hidden="true">→</span></button>
         <div class="iab" id="iab" hidden>
-          <button class="btn hb1 rdb" id="toSafari"><span>Abrir no Safari</span><span class="arr" aria-hidden="true">→</span></button>
+          <button class="btn hb1 rdb" id="toSafari" hidden><span>Abrir no Safari</span><span class="arr" aria-hidden="true">→</span></button>
           <div id="iabHow" hidden>
-            <p class="iabT">Não abriu? Faça assim:</p>
+            <p class="iabT">Não abriu pra você? Faça assim:</p>
             <svg class="iabS" viewBox="0 0 300 120" aria-hidden="true">
               <rect x="10" y="8" width="280" height="44" rx="10" fill="#1c1c20" stroke="#3a3a40"/>
               <path d="M28 30l8-8M28 30l8 8" stroke="#ececef" stroke-width="2.5" fill="none" stroke-linecap="round"/>
@@ -1131,13 +1131,11 @@ function safariURL(){ const p=new URLSearchParams(location.search); p.delete('fo
 function readyScreen(){
   if(!IAB) return;
   const u=safariURL(); try{ history.replaceState(null,'',u); }catch(e){}
-  $('rdT').textContent=(st.nome?st.nome+', f':'F')+'alta 1 passo!'; $('rdS').textContent='Para ver o painel no seu espaço, a página precisa abrir no Safari.';
-  $('openAR').hidden=true; $('iab').hidden=false; $('okc')&&0;
+  $('openAR').hidden=true; $('iab').hidden=false; $('iabHow').hidden=true;
+  $('rdT').textContent='Abrindo no Safari…'; $('rdS').textContent='A câmera 3D abre pelo Safari.';
+  try{ location.href='x-safari-'+u; }catch(e){}
+  setTimeout(()=>{ if(document.visibilityState==='visible'){ $('rdT').textContent=(st.nome?st.nome+', f':'F')+'alta 1 passo!'; $('rdS').textContent='Para ver o painel no seu espaço, a página precisa abrir no Safari.'; $('iabHow').hidden=false; } },1500);
 }
-$('toSafari').addEventListener('click',()=>{
-  location.href='x-safari-'+safariURL();
-  setTimeout(()=>{ if(document.visibilityState==='visible'){ $('iabHow').hidden=false; $('toSafari').hidden=true; $('rdS').textContent='O app bloqueou a abertura automática.'; } },1500);
-});
 $('copyLink').addEventListener('click',async e=>{ const b=e.currentTarget; try{ await navigator.clipboard.writeText(safariURL()); b.textContent='Link copiado! Cole no Safari.'; }catch(err){ b.textContent=safariURL(); } });
 // chegou no Safari vindo do Instagram: medida e nome no link, vai direto para a tela de pronto
 { const p=new URLSearchParams(location.search), a=p.get('ar');
