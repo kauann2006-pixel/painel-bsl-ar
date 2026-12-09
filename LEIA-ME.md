@@ -2,6 +2,14 @@
 
 Página que mostra o painel de LED Rental Outdoor P3.91 em tamanho real pela câmera do celular.
 
+## Fluxo da página
+
+1. Capa igual à do bsl-light.vercel.app (logo, BSL LIGHT, 2 botões; o segundo abre o WhatsApp do Kauan).
+2. Escolha da medida com o fader, na mesma cena 3D do site (parede, porta e pessoa). 8 medidas: 2x1, 2x1,5, 3x1,5, 3x2, 3,5x2, 4x2, 5x3, 6x3.
+3. "Carregando sua visualização em AR" com os dados do painel.
+4. WhatsApp e primeiro nome. O lead vai para a mesma planilha do site (mesmo Google Apps Script), com finalidade "Visualização em AR".
+5. Fogos + "sua visualização está pronta" + um botão que abre a câmera.
+
 ## O que tem na pasta
 
 - `index.html`: a página.
