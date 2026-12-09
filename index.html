@@ -278,7 +278,23 @@ label[for=ms],label[for=d]{display:none!important}
 .ldl.how{max-width:360px;gap:12px}
 .ldl.how li{font:15px/1.35 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink)}
 .ldl.how li::before{content:attr(data-n);flex:none;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#fff;font:700 12px/22px Archivo,system-ui,sans-serif;text-align:center}
-.ldh{color:var(--mut);margin:-8px 0 16px;font-size:14px}
+.ldh{color:var(--mut);margin:-8px 0 10px;font-size:14px}
+.tut{width:min(260px,70vw);margin:0 auto}.tut svg{width:100%;height:auto;display:block}
+.tutT{font:600 19px/1.3 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);min-height:3.9em;margin:8px auto 10px;max-width:320px;text-wrap:balance;transition:opacity .3s}
+.tutD{display:flex;gap:6px;justify-content:center;margin-bottom:6px}.tutD i{width:22px;height:4px;background:var(--line);border-radius:2px;overflow:hidden;position:relative}
+.tutD i.done{background:var(--acc)}.tutD i.on::after{content:'';position:absolute;inset:0;background:var(--acc);transform-origin:left;animation:tbar var(--d,4.2s) linear forwards}
+@keyframes tbar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.tut svg *{transform-box:fill-box}
+.a-sway{animation:sway 1.8s ease-in-out infinite alternate;transform-origin:50% 100%}@keyframes sway{from{transform:translateX(-16px) rotate(-6deg)}to{transform:translateX(16px) rotate(6deg)}}
+.a-ping{animation:ping 1.6s ease-out infinite;transform-origin:center}@keyframes ping{from{transform:scale(.4);opacity:1}to{transform:scale(1.4);opacity:0}}
+.a-drag{animation:drag 2.4s ease-in-out infinite}@keyframes drag{0%,15%{transform:translateX(-14px)}55%,70%{transform:translateX(14px)}100%{transform:translateX(-14px)}}
+.a-press{animation:press 2.4s ease-in-out infinite;transform-origin:center}@keyframes press{0%,8%{transform:scale(1.5);opacity:0}15%,85%{transform:scale(1);opacity:1}100%{transform:scale(1.5);opacity:0}}
+.a-rot{animation:rot 2.6s ease-in-out infinite alternate;transform-origin:center}@keyframes rot{from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}
+.a-pan{animation:pan 2.6s ease-in-out infinite alternate;transform-origin:center}@keyframes pan{from{transform:skewY(-8deg) scaleX(.85)}to{transform:skewY(8deg) scaleX(.85)}}
+.a-zoom{animation:zoom 2.8s ease-in-out infinite alternate;transform-origin:center}@keyframes zoom{from{transform:scale(.55)}to{transform:scale(1.9)}}
+.a-walk{animation:walk 2.8s ease-in-out infinite alternate}@keyframes walk{from{transform:translateY(10px)}to{transform:translateY(-6px)}}
+.a-tap{animation:tap 1.4s ease-in-out infinite}@keyframes tap{0%,100%{transform:translate(0,10px)}45%,60%{transform:translate(0,0)}}
+@media (prefers-reduced-motion:reduce){.tut svg *{animation:none!important}.tutD i.on::after{animation:none;transform:none}}
 </style>
 </head>
 <body>
@@ -345,10 +361,13 @@ label[for=ms],label[for=d]{display:none!important}
     <div class="ld">
       <canvas id="fw" class="fw" aria-hidden="true"></canvas>
       <div class="ldin" id="ldA">
-        <div class="spin" aria-hidden="true"></div>
         <h2 class="ldt">Carregando sua visualização em AR</h2>
-        <p class="ldh">Enquanto carrega, veja como usar:</p>
-        <ul class="ldl how" id="ldl"></ul>
+        <p class="ldh" id="tutN">Veja como usar</p>
+        <div class="tut"><svg id="tutS" viewBox="0 0 240 190" aria-hidden="true"></svg></div>
+        <p class="tutT" id="tutT" aria-live="polite"></p>
+        <div class="tutD" id="tutD"></div>
+        <button type="button" class="btn link" id="tutSkip">Pular</button>
+        <ul class="ldl" id="ldl" hidden></ul>
       </div>
       <div class="ldin" id="ldB" hidden>
         <svg class="okc" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#e3262d" stroke-width="4"/><path d="M19 33l9 9 17-19" fill="none" stroke="#ececef" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -919,18 +938,35 @@ $('lead').addEventListener('submit',e=>{
 });
 $('backTel').addEventListener('click',()=>{ $('fNome').hidden=true; $('fTel').hidden=false; $('err').textContent=''; setTimeout(()=>$('tel').focus(),60); });
 // tela de carregamento: frases aparecem uma a uma, depois fogos e o pedido de telefone/nome
+const PHONE=(inner,extra='')=>`<g ${extra}><rect x="78" y="10" width="84" height="156" rx="15" fill="#17171a" stroke="#ececef" stroke-width="3"/><rect x="85" y="22" width="70" height="128" rx="6" fill="#0d0d0f"/><rect x="108" y="14" width="24" height="4" rx="2" fill="#2a2a2f"/><g>${inner}</g></g>`;
+const FLOOR=`<path d="M85 150 L100 104 H140 L155 150Z" fill="#141417"/><path d="M92 128H148M96 116H144M110 104L104 150M130 104L136 150M120 104V150" stroke="#2a2a2f" stroke-width="1"/>`;
+const PANEL=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#000" stroke="#e3262d" stroke-width="1.5"/><rect x="${x+w*0.12}" y="${y+h*0.25}" width="${h*0.5}" height="${h*0.5}" fill="#e3262d" transform="rotate(-12 ${x+w*0.12+h*0.25} ${y+h*0.5})"/><rect x="${x+w*0.45}" y="${y+h*0.32}" width="${w*0.42}" height="${h*0.14}" fill="#ececef"/><rect x="${x+w*0.45}" y="${y+h*0.56}" width="${w*0.3}" height="${h*0.08}" fill="#ffb3b5"/>`;
+const FINGER=(x,y,cls='')=>`<g transform="translate(${x} ${y})"><g class="${cls}"><path d="M-9 0a9 9 0 0 1 18 0v44c10-2 22 2 24 12l2 42h-58l-4-34c-1-8 6-12 12-8l6 6z" fill="#e8b493" stroke="#0a0a0b" stroke-width="2"/><path d="M-5 3a5 5 0 0 1 10 0v6h-10z" fill="#f5d5c0"/></g></g>`;
+const TIP=(x,y)=>`<circle cx="${x}" cy="${y}" r="9" fill="none" stroke="#fff" stroke-width="2" class="a-press"/>`;
+const TUT=[
+  ['Aponte o celular para o chão e mexa devagar até o painel aparecer.',
+   `<ellipse cx="120" cy="170" rx="96" ry="14" fill="#141417"/><ellipse cx="120" cy="170" rx="40" ry="7" fill="none" stroke="#e3262d" stroke-width="2" class="a-ping"/>`+PHONE(FLOOR+`<circle cx="120" cy="128" r="6" fill="none" stroke="#e3262d" stroke-width="2" class="a-ping"/>`,'class="a-sway"')],
+  ['Para mover o painel, toque nele, segure e arraste.',
+   PHONE(FLOOR+`<g class="a-drag">${PANEL(100,74,40,24)}${TIP(120,86)}</g>`)+`<g class="a-drag">${FINGER(120,88)}</g>`],
+  ['Para girar, coloque dois dedos na tela e gire.',
+   PHONE(FLOOR+`<g class="a-pan">${PANEL(98,72,44,26)}</g><g class="a-rot"><circle cx="106" cy="104" r="8" fill="none" stroke="#fff" stroke-width="2"/><circle cx="134" cy="104" r="8" fill="none" stroke="#fff" stroke-width="2"/><path d="M106 116a20 20 0 0 0 28 0" fill="none" stroke="#ffd23f" stroke-width="2" marker-end="url(#ah)"/></g>`)+`<defs><marker id="ah" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0 0L6 3L0 6z" fill="#ffd23f"/></marker></defs>`],
+  ['O painel aparece no tamanho real. Chegue perto para ver os LEDs.',
+   `<defs><pattern id="led" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#050505"/><circle cx="2" cy="2" r="1.2" fill="#e3262d"/></pattern><clipPath id="scr"><rect x="85" y="22" width="70" height="128" rx="6"/></clipPath></defs>`+PHONE(`<g clip-path="url(#scr)"><g class="a-zoom"><rect x="96" y="66" width="48" height="28" fill="url(#led)" stroke="#e3262d" stroke-width="1"/></g></g>`,'class="a-walk"')],
+  ['Para sair, toque no X no canto da tela.',
+   PHONE(FLOOR+PANEL(100,70,40,24)+`<circle cx="98" cy="36" r="8" fill="#2a2a2f"/><path d="M94.5 32.5l7 7M101.5 32.5l-7 7" stroke="#fff" stroke-width="2"/><circle cx="98" cy="36" r="11" fill="none" stroke="#fff" stroke-width="2" class="a-ping"/>`)+`<g class="a-tap">${FINGER(98,40)}</g>`]
+];
+const TSTEP=4200;
+function showTut(i){
+  const [t,svg]=TUT[i]; $('tutS').innerHTML=svg; $('tutT').textContent=t; $('tutN').textContent='Veja como usar · '+(i+1)+' de '+TUT.length;
+  $('tutD').innerHTML=TUT.map((_,k)=>`<i class="${k<i?'done':k===i?'on':''}" style="--d:${TSTEP}ms"></i>`).join('');
+}
+function endTut(){ ldTimers.forEach(clearTimeout); ldTimers=[]; $('ldA').hidden=true; $('ldB').hidden=false; hapt(); setTimeout(()=>$('tel').focus(),350); }
+$('tutSkip').addEventListener('click',endTut);
 function startLoading(){
   arLoad();
-  const L=['Aponte o celular para o chão e mexa devagar até o painel aparecer.',
-    'Para mover o painel, toque nele, segure e arraste.',
-    'Para girar, coloque dois dedos na tela e gire.',
-    'O painel aparece no tamanho real de '+fmtM(st.w)+' × '+fmtM(st.h)+' m. Chegue perto para ver os LEDs.',
-    'Para sair, toque no X no canto da tela.'];
   $('ldA').hidden=false; $('ldB').hidden=true; $('ldC').hidden=true; $('fNome').hidden=true; $('fTel').hidden=false; $('err').textContent='';
-  $('ldl').innerHTML=L.map((t,i)=>`<li data-n="${i+1}">${esc(t)}</li>`).join('');
-  const lis=[...$('ldl').children], step=1500;
-  lis.forEach((li,i)=>ldTimers.push(setTimeout(()=>li.classList.add('in'),300+i*step)));
-  ldTimers.push(setTimeout(()=>{ $('ldA').hidden=true; $('ldB').hidden=false; hapt(); setTimeout(()=>$('tel').focus(),350); },300+lis.length*step+1800));
+  TUT.forEach((_,i)=>ldTimers.push(setTimeout(()=>showTut(i),i*TSTEP)));
+  ldTimers.push(setTimeout(endTut,TUT.length*TSTEP+300));
 }
 function fireworks(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
