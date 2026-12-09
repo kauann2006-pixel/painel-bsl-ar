@@ -275,6 +275,7 @@ label[for=ms],label[for=d]{display:none!important}
    Computador não é redirecionado. Para testar sem o bloqueio: adicione ?forcar=1 no link. */
 (function(){
   var ALVO='https://bsl-light.vercel.app/';
+  var SO_IPHONE=true; // true: todo Android vai para o orçamento normal; false: Android com câmera 3D também simula
   var q=location.search||'';
   if(/[?&]forcar=1/.test(q)) return;
   var ua=navigator.userAgent||'';
@@ -292,6 +293,7 @@ label[for=ms],label[for=d]{display:none!important}
     return;
   }
   // Android
+  if(SO_IPHONE){ ir(); return; }
   var inApp=/Instagram|FBAN|FBAV|FB_IAB|FBIOS|Line\/|wv\)/.test(ua);
   if(inApp&&!/[?&]chrome=1/.test(q)){
     var url=location.href.replace(/^https?:\/\//,''); url+=(url.indexOf('?')<0?'?':'&')+'chrome=1';
