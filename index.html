@@ -288,7 +288,7 @@ label[for=ms],label[for=d]{display:none!important}
   setTimeout(ok,2500); // nunca deixa a página escondida
   if(iOS){
     var m=ua.match(/OS (\d+)_/), v=m?+m[1]:0, a=document.createElement('a');
-    if(/Instagram|FBAN|FBAV|FBIOS|FB_IAB/.test(ua)){ if(v>=16) ok(); else ir(); return; }
+    if(/Instagram|FBAN|FBAV|FBIOS|FB_IAB|Barcelona|musical_ly|BytedanceWebview|TikTok|LinkedInApp|Snapchat|Pinterest|MicroMessenger|Line\//.test(ua)){ if(v>=16) ok(); else ir(); return; }
     var temAR=!!(a.relList&&a.relList.supports&&a.relList.supports('ar'));
     if(temAR&&v>=16) ok(); else ir();
     return;
@@ -1123,12 +1123,12 @@ mv.addEventListener('ar-status',e=>{ if(e.detail.status==='failed') $('rdS').tex
 // voltou do visualizador do Google sem abrir: retoma na tela de pronto em vez de recomeçar
 if(location.hash.includes('model-viewer-no-ar-fallback')){ try{ const d=JSON.parse(localStorage.getItem('bslAR')||'null'); if(d&&Date.now()-(d.t||0)<3600e3){ st.w=d.w; st.h=d.h; st.nome=d.nome||''; go(6); ldTimers.forEach(clearTimeout); ldTimers=[]; cancelAnimationFrame(tutRAF); tutRAF=0; $('ldA').hidden=true; $('ldB').hidden=true; $('ldC').hidden=false; $('rdT').textContent=(st.nome?st.nome+', ':'')+'sua visualização está pronta!'; $('rdS').textContent='O app do Google não abriu a câmera. Toque de novo para tentar pelo navegador, ou atualize o app Google.'; arLoad(); } }catch(e){} try{ history.replaceState(null,'',location.pathname); }catch(e){} }
 $('openAR').addEventListener('click',openAR);
-const IAB=/iPhone|iPad|iPod/.test(navigator.userAgent)&&/Instagram|FBAN|FBAV|FBIOS|FB_IAB/.test(navigator.userAgent);
+const IAB=/iPhone|iPad|iPod/.test(navigator.userAgent)&&/Instagram|FBAN|FBAV|FBIOS|FB_IAB|Barcelona|musical_ly|BytedanceWebview|TikTok|LinkedInApp|Snapchat|Pinterest|MicroMessenger|Line\//.test(navigator.userAgent);
 function safariURL(){ const p=new URLSearchParams(location.search); p.delete('forcar'); p.set('ar',sid()); if(st.nome)p.set('n',st.nome); return location.origin+location.pathname+'?'+p.toString(); }
 function readyScreen(){
   if(!IAB) return;
   const u=safariURL(); try{ history.replaceState(null,'',u); }catch(e){}
-  $('rdT').textContent=(st.nome?st.nome+', f':'F')+'alta 1 passo!'; $('rdS').textContent='O Instagram não abre a câmera 3D. Abra esta página no Safari:';
+  $('rdT').textContent=(st.nome?st.nome+', f':'F')+'alta 1 passo!'; $('rdS').textContent='O navegador deste app não abre a câmera 3D. Abra esta página no Safari:';
   $('openAR').hidden=true; $('iab').hidden=false; $('okc')&&0;
 }
 $('toSafari').addEventListener('click',()=>{ location.href='x-safari-'+safariURL(); });
