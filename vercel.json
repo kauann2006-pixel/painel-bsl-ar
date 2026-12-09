@@ -1,0 +1,6 @@
+{
+  "headers": [
+    { "source": "/modelos/(.*)\\.usdz", "headers": [{ "key": "Content-Type", "value": "model/vnd.usdz+zip" }] },
+    { "source": "/modelos/(.*)\\.glb", "headers": [{ "key": "Content-Type", "value": "model/gltf-binary" }] }
+  ]
+}

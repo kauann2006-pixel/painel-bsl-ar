@@ -1056,7 +1056,7 @@ function enviarLeadAR(){
 }
 /* ---- visualização em AR (model-viewer) ---- */
 const mv=$('mv'), sid=()=>(String(st.w)+'x'+String(st.h)).replace(/\./g,'-');
-function arLoad(){ const src='modelos/painel-'+sid()+'.glb'; if(!mv.src||!mv.src.endsWith(src)) mv.src=src; }
+function arLoad(){ const base='modelos/painel-'+sid(), src=base+'.glb'; if(!mv.src||!mv.src.endsWith(src)) mv.src=src; mv.iosSrc=base+'.usdz'; }
 function openAR(){
   arLoad();
   if(mv.canActivateAR){ px('ViewContent',{content_name:'ar'}); mv.activateAR(); }
