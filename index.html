@@ -314,7 +314,7 @@ label[for=ms],label[for=d]{display:none!important}
 .mvh{position:fixed;left:-10px;top:0;width:2px;height:2px;opacity:0;pointer-events:none;z-index:-1}
 .mvh[ar-status=session-started],.mvh[ar-status=object-placed]{left:0;width:100%;height:100%;opacity:1;pointer-events:auto;z-index:50}
 .rdb{width:100%;margin-top:6px}
-.iab{margin-top:4px;text-align:left}.iabS{width:100%;max-width:320px;display:block;margin:0 auto 10px}
+.iab{margin-top:4px;text-align:left}.iabS text{stroke:none;paint-order:normal}.iabT{font:600 16px/1.3 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);margin:18px 0 8px;text-align:center}.iabS{width:100%;max-width:320px;display:block;margin:0 auto 10px}
 .iabDot{animation:iabp 1.2s ease-in-out infinite;transform-origin:262px 30px}@keyframes iabp{50%{transform:scale(1.18)}}
 .iabL{margin:0 0 8px;padding-left:22px;font:15px/1.45 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink)}.iabL li{margin:4px 0}
 @media (prefers-reduced-motion:reduce){.iabDot{animation:none}}
@@ -432,17 +432,20 @@ label[for=ms],label[for=d]{display:none!important}
         <p class="lds" id="rdS">Toque no botão e aponte o celular para o chão.</p>
         <button class="btn hb1 rdb" id="openAR"><span>Ver o painel no meu espaço</span><span class="arr" aria-hidden="true">→</span></button>
         <div class="iab" id="iab" hidden>
-          <svg class="iabS" viewBox="0 0 300 120" aria-hidden="true">
-            <rect x="10" y="8" width="280" height="44" rx="10" fill="#1c1c20" stroke="#3a3a40"/>
-            <path d="M28 30l8-8M28 30l8 8" stroke="#ececef" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-            <rect x="60" y="20" width="150" height="20" rx="6" fill="#2a2a2f"/><text x="135" y="34" fill="#9a9aa2" font-size="11" text-anchor="middle" font-family="IBM Plex Sans,sans-serif">painel-bsl-ar.vercel.app</text>
-            <g class="iabDot"><circle cx="262" cy="30" r="15" fill="#e3262d"/><circle cx="254" cy="30" r="2.6" fill="#fff"/><circle cx="262" cy="30" r="2.6" fill="#fff"/><circle cx="270" cy="30" r="2.6" fill="#fff"/></g>
-            <rect x="120" y="64" width="170" height="48" rx="10" fill="#ececef"/><text x="205" y="85" fill="#0a0a0b" font-size="12.5" font-weight="700" text-anchor="middle" font-family="IBM Plex Sans,sans-serif">Abrir no navegador</text><text x="205" y="101" fill="#0a0a0b" font-size="12.5" font-weight="700" text-anchor="middle" font-family="IBM Plex Sans,sans-serif">externo</text>
-            <path d="M262 48 Q262 60 250 66" stroke="#e3262d" stroke-width="2.5" fill="none" marker-end="url(#iabA)"/><defs><marker id="iabA" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7z" fill="#e3262d"/></marker></defs>
-          </svg>
-          <ol class="iabL"><li>Toque nos <b>⋯</b> no canto de cima da tela.</li><li>Escolha <b>Abrir no navegador externo</b>.</li><li>No Safari, toque em <b>Ver o painel no meu espaço</b>.</li></ol>
           <button class="btn hb1 rdb" id="toSafari"><span>Abrir no Safari</span><span class="arr" aria-hidden="true">→</span></button>
-          <button type="button" class="btn link" id="copyLink">Copiar link para colar no Safari</button>
+          <div id="iabHow" hidden>
+            <p class="iabT">Não abriu? Faça assim:</p>
+            <svg class="iabS" viewBox="0 0 300 120" aria-hidden="true">
+              <rect x="10" y="8" width="280" height="44" rx="10" fill="#1c1c20" stroke="#3a3a40"/>
+              <path d="M28 30l8-8M28 30l8 8" stroke="#ececef" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              <rect x="60" y="20" width="150" height="20" rx="6" fill="#2a2a2f"/><text x="135" y="34" fill="#9a9aa2" font-size="11" text-anchor="middle" font-family="IBM Plex Sans,sans-serif">painel-bsl-ar.vercel.app</text>
+              <g class="iabDot"><circle cx="262" cy="30" r="15" fill="#e3262d"/><circle cx="254" cy="30" r="2.6" fill="#fff"/><circle cx="262" cy="30" r="2.6" fill="#fff"/><circle cx="270" cy="30" r="2.6" fill="#fff"/></g>
+              <rect x="120" y="64" width="170" height="48" rx="10" fill="#ececef"/><text x="205" y="85" fill="#0a0a0b" font-size="12.5" font-weight="700" text-anchor="middle" font-family="IBM Plex Sans,sans-serif">Abrir no navegador</text><text x="205" y="101" fill="#0a0a0b" font-size="12.5" font-weight="700" text-anchor="middle" font-family="IBM Plex Sans,sans-serif">externo</text>
+              <path d="M262 48 Q262 60 250 66" stroke="#e3262d" stroke-width="2.5" fill="none" marker-end="url(#iabA)"/><defs><marker id="iabA" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7z" fill="#e3262d"/></marker></defs>
+            </svg>
+            <ol class="iabL"><li>Toque nos <b>⋯</b> no canto de cima da tela.</li><li>Escolha <b>Abrir no navegador externo</b>.</li><li>No Safari, toque em <b>Ver o painel no meu espaço</b>.</li></ol>
+            <button type="button" class="btn link" id="copyLink">Ou copie o link e cole no Safari</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1128,10 +1131,13 @@ function safariURL(){ const p=new URLSearchParams(location.search); p.delete('fo
 function readyScreen(){
   if(!IAB) return;
   const u=safariURL(); try{ history.replaceState(null,'',u); }catch(e){}
-  $('rdT').textContent=(st.nome?st.nome+', f':'F')+'alta 1 passo!'; $('rdS').textContent='O navegador deste app não abre a câmera 3D. Abra esta página no Safari:';
+  $('rdT').textContent=(st.nome?st.nome+', f':'F')+'alta 1 passo!'; $('rdS').textContent='Para ver o painel no seu espaço, a página precisa abrir no Safari.';
   $('openAR').hidden=true; $('iab').hidden=false; $('okc')&&0;
 }
-$('toSafari').addEventListener('click',()=>{ location.href='x-safari-'+safariURL(); });
+$('toSafari').addEventListener('click',()=>{
+  location.href='x-safari-'+safariURL();
+  setTimeout(()=>{ if(document.visibilityState==='visible'){ $('iabHow').hidden=false; $('toSafari').hidden=true; $('rdS').textContent='O app bloqueou a abertura automática.'; } },1500);
+});
 $('copyLink').addEventListener('click',async e=>{ const b=e.currentTarget; try{ await navigator.clipboard.writeText(safariURL()); b.textContent='Link copiado! Cole no Safari.'; }catch(err){ b.textContent=safariURL(); } });
 // chegou no Safari vindo do Instagram: medida e nome no link, vai direto para a tela de pronto
 { const p=new URLSearchParams(location.search), a=p.get('ar');
