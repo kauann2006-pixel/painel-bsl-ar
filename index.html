@@ -272,13 +272,13 @@ label[for=ms],label[for=d]{display:none!important}
 </style>
 <script type="module" src="./model-viewer.min.js"></script>
 <style>
-#s7 model-viewer{position:absolute;inset:0;width:100%;height:100%;background:radial-gradient(ellipse at 50% 30%,#22080b,#0a0a0b 75%);--poster-color:transparent;--progress-bar-color:var(--acc)}
-#s7 .tl{z-index:2}
-.vopts{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:8px}.vopts::-webkit-scrollbar{display:none}
-.vopts .chip[hidden]{display:none}.vopts .chip[aria-pressed=true]{border-color:var(--acc);background:var(--acc2)}
-#s7 .fab{opacity:1;transform:none;pointer-events:auto}
+.mvh{position:fixed;left:-10px;top:0;width:2px;height:2px;opacity:0;pointer-events:none;z-index:-1}
+.mvh[ar-status=session-started]{left:0;width:100%;height:100%;opacity:1;pointer-events:auto;z-index:50}
 .rdb{width:100%;margin-top:6px}
-.vnote{font-size:13px;color:var(--mut);text-align:center;margin:6px 0 0}
+.ldl.how{max-width:360px;gap:12px}
+.ldl.how li{font:15px/1.35 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink)}
+.ldl.how li::before{content:attr(data-n);flex:none;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#fff;font:700 12px/22px Archivo,system-ui,sans-serif;text-align:center}
+.ldh{color:var(--mut);margin:-8px 0 16px;font-size:14px}
 </style>
 </head>
 <body>
@@ -347,7 +347,8 @@ label[for=ms],label[for=d]{display:none!important}
       <div class="ldin" id="ldA">
         <div class="spin" aria-hidden="true"></div>
         <h2 class="ldt">Carregando sua visualização em AR</h2>
-        <ul class="ldl" id="ldl"></ul>
+        <p class="ldh">Enquanto carrega, veja como usar:</p>
+        <ul class="ldl how" id="ldl"></ul>
       </div>
       <div class="ldin" id="ldB" hidden>
         <svg class="okc" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#e3262d" stroke-width="4"/><path d="M19 33l9 9 17-19" fill="none" stroke="#ececef" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -362,7 +363,7 @@ label[for=ms],label[for=d]{display:none!important}
       <div class="ldin" id="ldC" hidden>
         <svg class="okc" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#e3262d" stroke-width="4"/><path d="M19 33l9 9 17-19" fill="none" stroke="#ececef" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <h2 class="ldt" id="rdT">Sua visualização está pronta!</h2>
-        <p class="lds" id="rdS">Toque no botão e aponte o celular para o chão ou para a parede.</p>
+        <p class="lds" id="rdS">Toque no botão e aponte o celular para o chão.</p>
         <button class="btn hb1 rdb" id="openAR"><span>Ver o painel no meu espaço</span><span class="arr" aria-hidden="true">→</span></button>
       </div>
     </div>
@@ -377,24 +378,10 @@ label[for=ms],label[for=d]{display:none!important}
     <div class="rfoot"><button class="btn link" id="redo">Refazer o quiz</button></div>
   </section>
 
-  <section class="step full" id="s7">
-    <div class="fig" id="fig7">
-      <model-viewer id="mv" alt="Painel de LED BSL Light montado em tamanho real" ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor"
-        camera-controls touch-action="pan-y" shadow-intensity="0.8" exposure="1" environment-image="neutral" camera-orbit="0deg 82deg auto" camera-target="0m 1m 0m" min-camera-orbit="auto auto 0.12m" interaction-prompt="none">
-        <div slot="ar-button" hidden></div>
-      </model-viewer>
-      <div class="tl"><h2 class="qt" id="vT">Seu painel em tamanho real</h2><b class="sz" id="vsz"></b></div>
-      <div class="panel">
-        <div class="vopts" role="group" aria-label="Opções">
-          <button class="chip" id="bTela" aria-pressed="true">Tela ligada</button>
-          <button class="chip" id="bChao" aria-pressed="true">No chão</button>
-          <button class="chip" id="bParede" aria-pressed="false">Na parede</button>
-        </div>
-        <div class="pnav"><button class="btn ghost fback" data-go="3">Trocar medida</button><button class="btn fab show" id="vAR">Ver no meu espaço</button></div>
-        <p class="vnote" id="vnote" hidden>Para ver no seu espaço, abra esta página no celular.</p>
-      </div>
-    </div>
-  </section>
+  <section class="step" id="s7" hidden></section>
+  <model-viewer id="mv" class="mvh" alt="Painel de LED BSL Light montado em tamanho real" loading="eager" reveal="manual" ar ar-modes="scene-viewer webxr quick-look" ar-scale="fixed" ar-placement="floor" environment-image="neutral" exposure="1">
+    <div slot="ar-button" hidden></div>
+  </model-viewer>
 </div>
 
 <script>
@@ -933,14 +920,17 @@ $('lead').addEventListener('submit',e=>{
 $('backTel').addEventListener('click',()=>{ $('fNome').hidden=true; $('fTel').hidden=false; $('err').textContent=''; setTimeout(()=>$('tel').focus(),60); });
 // tela de carregamento: frases aparecem uma a uma, depois fogos e o pedido de telefone/nome
 function startLoading(){
-  const area=st.w*st.h, cols=Math.round(st.w/0.5)*128, rows=Math.round(st.h/0.5)*128;
   arLoad();
-  const L=[['Medida',fmtM(st.w)+' × '+fmtM(st.h)+' m'],['Área',fmt(area)+' m²'],['Diagonal',Math.round(Math.hypot(st.w,st.h)/0.0254)+' polegadas'],['Gabinetes',gabTxt()[0]+' (50×100)'+(fracH()?' deitados':'')],['Modelo','P3.91 Rental Outdoor'],['Resolução',cols+' × '+rows+' px'],['Realidade aumentada','pronta']];
+  const L=['Aponte o celular para o chão e mexa devagar até o painel aparecer.',
+    'Para mover o painel, toque nele, segure e arraste.',
+    'Para girar, coloque dois dedos na tela e gire.',
+    'O painel aparece no tamanho real de '+fmtM(st.w)+' × '+fmtM(st.h)+' m. Chegue perto para ver os LEDs.',
+    'Para sair, toque no X no canto da tela.'];
   $('ldA').hidden=false; $('ldB').hidden=true; $('ldC').hidden=true; $('fNome').hidden=true; $('fTel').hidden=false; $('err').textContent='';
-  $('ldl').innerHTML=L.map(([a,b])=>`<li>${esc(a)}<b>${esc(b)}</b></li>`).join('');
-  const lis=[...$('ldl').children], step=420;
+  $('ldl').innerHTML=L.map((t,i)=>`<li data-n="${i+1}">${esc(t)}</li>`).join('');
+  const lis=[...$('ldl').children], step=1500;
   lis.forEach((li,i)=>ldTimers.push(setTimeout(()=>li.classList.add('in'),300+i*step)));
-  ldTimers.push(setTimeout(()=>{ $('ldA').hidden=true; $('ldB').hidden=false; hapt(); setTimeout(()=>$('tel').focus(),350); },300+lis.length*step+700));
+  ldTimers.push(setTimeout(()=>{ $('ldA').hidden=true; $('ldB').hidden=false; hapt(); setTimeout(()=>$('tel').focus(),350); },300+lis.length*step+1800));
 }
 function fireworks(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -1015,27 +1005,13 @@ function enviarLeadAR(){
 }
 /* ---- visualização em AR (model-viewer) ---- */
 const mv=$('mv'), sid=()=>(String(st.w)+'x'+String(st.h)).replace(/\./g,'-');
-let screenOn=true, userImg=null;
-function arLoad(){ const src='modelos/painel-'+sid()+'.glb'; if(!mv.src||!mv.src.endsWith(src)){ mv.src=src; } mv.cameraTarget='0m '+(st.h/2)+'m 0m'; mv.cameraOrbit='0deg 82deg auto'; $('vsz').textContent=fmtM(st.w)+' × '+fmtM(st.h)+' m'; }
-const mat=n=>mv.model&&mv.model.materials.find(m=>m.name===n);
-async function applyScreen(){
-  const t=mat('tela'),l=mat('leds');if(!t)return;
-  t.setEmissiveFactor(screenOn?[1,1,1]:[0,0,0]);
-  if(l)l.pbrMetallicRoughness.setBaseColorFactor(screenOn?[1,1,1,1]:[1,1,1,0]);
-  if(userImg&&screenOn){
-    const pw=Math.round(st.w/0.5)*128,ph=Math.round(st.h/0.5)*128,c=document.createElement('canvas');c.width=pw;c.height=ph;const x=c.getContext('2d');
-    const k=Math.max(pw/userImg.width,ph/userImg.height),w=userImg.width*k,h=userImg.height*k;x.drawImage(userImg,(pw-w)/2,(ph-h)/2,w,h);
-    t.emissiveTexture.setTexture(await mv.createTexture(c.toDataURL('image/jpeg',0.92)));
-  }
+function arLoad(){ const src='modelos/painel-'+sid()+'.glb'; if(!mv.src||!mv.src.endsWith(src)) mv.src=src; }
+function openAR(){
+  arLoad();
+  if(mv.canActivateAR){ px('ViewContent',{content_name:'ar'}); mv.activateAR(); }
+  else { $('rdS').textContent='Para ver o painel no seu espaço, abra esta página no celular.'; }
 }
-mv.addEventListener('load',applyScreen);
-function openViewer(){ arLoad(); go(8); const ok=mv.canActivateAR; $('vAR').hidden=!ok; $('vnote').hidden=ok; if(ok){ px('ViewContent',{content_name:'ar'}); mv.activateAR(); } }
-$('openAR').addEventListener('click',openViewer);
-$('vAR').addEventListener('click',()=>{ if(mv.canActivateAR) mv.activateAR(); });
-$('bTela').addEventListener('click',e=>{screenOn=!screenOn;e.currentTarget.setAttribute('aria-pressed',screenOn);e.currentTarget.textContent=screenOn?'Tela ligada':'Tela desligada';applyScreen()});
-const place=v=>{mv.setAttribute('ar-placement',v);$('bChao').setAttribute('aria-pressed',v==='floor');$('bParede').setAttribute('aria-pressed',v==='wall')};
-$('bChao').addEventListener('click',()=>place('floor'));$('bParede').addEventListener('click',()=>place('wall'));
-if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){$('bChao').hidden=true;$('bParede').hidden=true;}
+$('openAR').addEventListener('click',openAR);
 $('kauan').href='https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent('Olá, Kauan! Vim pelo site e gostaria de um orçamento.');
 $('redo').addEventListener('click',()=>{st.uso=null;st.cen=null;document.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));go(1);});
 }
