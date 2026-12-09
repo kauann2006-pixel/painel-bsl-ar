@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BSL Light · Painel de LED no seu espaço</title>
+<meta name="description" content="Veja o painel de LED Rental Outdoor P3.91 da BSL Light em tamanho real no seu espaço, pela câmera do celular.">
+<meta name="theme-color" content="#141517">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="module" src="./model-viewer.min.js"></script>
+<style>
+:root{--bg:#141517;--ink:#eceef1;--mut:#9aa0a8;--card:#1d1f23;--line:#30333a;--acc:#ff4f00}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+header{padding:calc(14px + env(safe-area-inset-top)) 16px 6px}
+h1{font-size:22px;line-height:1.15;margin:0;font-weight:600}
+.mut{color:var(--mut);font-size:14px;margin:4px 0 0}
+.row{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.row button,.row label{flex:none}
+button,.btn{font:500 15px Geist,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,.btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+model-viewer{display:block;width:100%;height:min(62vh,640px);min-height:360px;background:radial-gradient(120% 90% at 50% 25%,#2a2e34,#0f1012);--poster-color:transparent;--progress-bar-color:var(--acc)}
+.ar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:var(--acc);color:#fff;border:0;font-weight:600;font-size:17px;min-height:52px;padding:0 24px;border-radius:26px;box-shadow:0 8px 24px #0008;white-space:nowrap}
+.hint{position:absolute;left:12px;top:12px;background:#000a;color:#fff;font-size:13px;padding:6px 10px;border-radius:8px;pointer-events:none}
+.info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:6px 16px 4px}
+.n{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.n b{display:block;font-size:clamp(15px,4.4vw,19px);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.n span{font-size:12px;color:var(--mut)}
+.how{padding:8px 16px calc(24px + env(safe-area-inset-bottom));font-size:14px;color:var(--mut);max-width:640px}
+.how ol{padding-left:20px;margin:6px 0}
+.nar{display:none;padding:0 16px;font-size:14px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Painel de LED no seu espaço</h1>
+  <p class="mut">BSL Light · Rental Outdoor P3.91 · tamanho real pela câmera do celular</p>
+</header>
+
+<div class="row" id="sizes" role="group" aria-label="Tamanho do painel"></div>
+
+<model-viewer id="mv" src="modelos/painel-4x2.glb" alt="Painel de LED BSL Light montado"
+  ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor"
+  camera-controls touch-action="pan-y" shadow-intensity="0.8" exposure="1" environment-image="neutral"
+  camera-orbit="0deg 82deg auto" camera-target="0m 1m 0m" min-camera-orbit="auto auto 0.12m" interaction-prompt="none">
+  <button slot="ar-button" class="ar">Ver no meu espaço</button>
+  <div class="hint" id="hint">Arraste pra girar · dois dedos pra zoom</div>
+</model-viewer>
+<p class="nar" id="nar">Pra ver no seu espaço, abra esta página no celular.</p>
+
+<div class="row" role="group" aria-label="Opções">
+  <button id="bTela" aria-pressed="true">Tela ligada</button>
+  <button id="bChao" aria-pressed="true">No chão</button>
+  <button id="bParede" aria-pressed="false">Na parede</button>
+  <label class="btn" for="fImg">Trocar imagem</label><input type="file" id="fImg" accept="image/*" hidden>
+  <button id="bPixel">Ver o pixel</button>
+  <button id="bFrente">Frente</button>
+  <button id="bTras">Trás</button>
+</div>
+
+<div class="info" id="info"></div>
+
+<div class="how">
+  <ol>
+    <li>Escolha o tamanho e, se quiser, a imagem da tela.</li>
+    <li>Toque em <b>Ver no meu espaço</b> e aponte o celular pro chão ou pra parede, mexendo devagar até o painel aparecer.</li>
+    <li>Arraste pra posicionar e gire com dois dedos. O painel fica sempre em tamanho real. Chegue perto pra ver os LEDs.</li>
+  </ol>
+  No iPhone a imagem e o tamanho são escolhidos antes de abrir a câmera, e o painel aparece no chão.
+</div>
+
+<script type="module">
+{
+const SIZES=[
+  {id:'2x1',w:2,h:1},{id:'2x1-5',w:2,h:1.5},{id:'3x1-5',w:3,h:1.5},{id:'3x2',w:3,h:2},
+  {id:'3-5x2',w:3.5,h:2},{id:'4x2',w:4,h:2},{id:'5x3',w:5,h:3},{id:'6x3',w:6,h:3}];
+const fmt=v=>String(v).replace('.',',');
+const mv=document.getElementById('mv'),sizes=document.getElementById('sizes');
+let cur=SIZES[5],screenOn=true,userImg=null;
+sizes.innerHTML=SIZES.map(s=>`<button data-id="${s.id}" aria-pressed="${s===cur}">${fmt(s.w)} × ${fmt(s.h)} m</button>`).join('');
+const res=s=>[Math.round(s.w/0.5)*128,Math.round(s.h/0.5)*128];
+function info(){
+  const [pw,ph]=res(cur),lie=!Number.isInteger(cur.h),n=lie?Math.round(cur.w)*Math.round(cur.h/0.5):Math.round(cur.w/0.5)*Math.round(cur.h);
+  document.getElementById('info').innerHTML=[[`${fmt(cur.w)} × ${fmt(cur.h)} m`,'tamanho'],[`${pw} × ${ph}`,'pixels (P3.91)'],[`${n}`,lie?'gabinetes deitados':'gabinetes']]
+    .map(([b,t])=>`<div class="n"><b>${b}</b><span>${t}</span></div>`).join('');
+}
+function pick(s){
+  cur=s;sizes.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===s.id));
+  mv.src=`modelos/painel-${s.id}.glb`;mv.cameraTarget=`0m ${s.h/2}m 0m`;mv.cameraOrbit='0deg 82deg auto';info();
+  try{history.replaceState(null,'','#'+s.id)}catch(e){}
+}
+sizes.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(SIZES.find(s=>s.id===b.dataset.id))});
+
+const mat=n=>mv.model&&mv.model.materials.find(m=>m.name===n);
+async function applyScreen(){
+  const t=mat('tela'),l=mat('leds');if(!t)return;
+  t.setEmissiveFactor(screenOn?[1,1,1]:[0,0,0]);
+  if(l)l.pbrMetallicRoughness.setBaseColorFactor(screenOn?[1,1,1,1]:[1,1,1,0]);
+  if(userImg&&screenOn){
+    const [pw,ph]=res(cur),c=document.createElement('canvas');c.width=pw;c.height=ph;const x=c.getContext('2d');
+    const k=Math.max(pw/userImg.width,ph/userImg.height),w=userImg.width*k,h=userImg.height*k;x.drawImage(userImg,(pw-w)/2,(ph-h)/2,w,h);
+    const tex=await mv.createTexture(c.toDataURL('image/jpeg',0.92));t.emissiveTexture.setTexture(tex);
+  }
+}
+mv.addEventListener('load',applyScreen);
+document.getElementById('bTela').addEventListener('click',e=>{screenOn=!screenOn;e.currentTarget.setAttribute('aria-pressed',screenOn);e.currentTarget.textContent=screenOn?'Tela ligada':'Tela desligada';applyScreen()});
+const place=v=>{mv.setAttribute('ar-placement',v);document.getElementById('bChao').setAttribute('aria-pressed',v==='floor');document.getElementById('bParede').setAttribute('aria-pressed',v==='wall')};
+document.getElementById('bChao').addEventListener('click',()=>place('floor'));
+document.getElementById('bParede').addEventListener('click',()=>place('wall'));
+document.getElementById('fImg').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const im=new Image();
+  im.onload=()=>{userImg=im;screenOn=true;const b=document.getElementById('bTela');b.setAttribute('aria-pressed',true);b.textContent='Tela ligada';applyScreen()};im.src=URL.createObjectURL(f)});
+const view=(orbit,target)=>{mv.cameraTarget=target;mv.cameraOrbit=orbit;mv.jumpCameraToGoal&&0};
+document.getElementById('bPixel').addEventListener('click',()=>view('0deg 90deg 0.22m',`${(cur.w*0.2).toFixed(2)}m ${(cur.h*0.62).toFixed(2)}m 0.04m`));
+document.getElementById('bFrente').addEventListener('click',()=>view('0deg 82deg auto',`0m ${cur.h/2}m 0m`));
+document.getElementById('bTras').addEventListener('click',()=>view('160deg 80deg auto',`0m ${cur.h/2}m 0m`));
+mv.addEventListener('camera-change',()=>{const h=document.getElementById('hint');if(h)h.remove()},{once:true});
+if(!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1))document.getElementById('nar').style.display='block';
+const start=SIZES.find(s=>s.id===location.hash.slice(1));
+if(start)pick(start);else info();
+}
+</script>
+</body>
+</html>
