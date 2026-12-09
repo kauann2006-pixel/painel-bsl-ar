@@ -270,6 +270,42 @@ label[for=ms],label[for=d]{display:none!important}
 .cens.list .ph{flex:none;width:116px}
 .cens.list .cen b{padding:0}.cens.list .cen small{padding:2px 0 0}
 </style>
+<script>
+/* Celular sem condição de abrir a câmera 3D vai direto para o orçamento normal (bsl-light.vercel.app).
+   Computador não é redirecionado. Para testar sem o bloqueio: adicione ?forcar=1 no link. */
+(function(){
+  var ALVO='https://bsl-light.vercel.app/';
+  var q=location.search||'';
+  if(/[?&]forcar=1/.test(q)) return;
+  var ua=navigator.userAgent||'';
+  var iOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var android=/Android/i.test(ua);
+  if(!iOS&&!android) return;
+  var html=document.documentElement; html.style.visibility='hidden';
+  var ir=function(){ var limpa=q.replace(/([?&])forcar=1&?/,'$1'); location.replace(ALVO+(limpa&&limpa!=='?'?limpa:'')); };
+  var ok=function(){ html.style.visibility=''; };
+  setTimeout(ok,2500); // nunca deixa a página escondida
+  if(iOS){
+    var m=ua.match(/OS (\d+)_/), v=m?+m[1]:0, a=document.createElement('a');
+    var temAR=!!(a.relList&&a.relList.supports&&a.relList.supports('ar'));
+    if(temAR&&v>=16) ok(); else ir();
+    return;
+  }
+  // Android
+  var inApp=/Instagram|FBAN|FBAV|FB_IAB|FBIOS|Line\/|wv\)/.test(ua);
+  if(inApp&&!/[?&]chrome=1/.test(q)){
+    var url=location.href.replace(/^https?:\/\//,''); url+=(url.indexOf('?')<0?'?':'&')+'chrome=1';
+    location.href='intent://'+url+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(ALVO+q)+';end';
+    setTimeout(ir,1800); return;
+  }
+  var mem=navigator.deviceMemory||4;
+  if(mem<3){ ir(); return; }
+  var chrome=/Chrome\//.test(ua)&&!/SamsungBrowser|EdgA|OPR|Firefox/.test(ua);
+  if(navigator.xr&&navigator.xr.isSessionSupported){
+    navigator.xr.isSessionSupported('immersive-ar').then(function(s){ if(s) ok(); else if(chrome) ir(); else ok(); },function(){ chrome?ir():ok(); });
+  } else { chrome?ir():ok(); }
+})();
+</script>
 <script type="module" src="./model-viewer.min.js"></script>
 <style>
 .mvh{position:fixed;left:-10px;top:0;width:2px;height:2px;opacity:0;pointer-events:none;z-index:-1}
