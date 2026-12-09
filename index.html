@@ -273,7 +273,7 @@ label[for=ms],label[for=d]{display:none!important}
 <script type="module" src="./model-viewer.min.js"></script>
 <style>
 .mvh{position:fixed;left:-10px;top:0;width:2px;height:2px;opacity:0;pointer-events:none;z-index:-1}
-.mvh[ar-status=session-started]{left:0;width:100%;height:100%;opacity:1;pointer-events:auto;z-index:50}
+.mvh[ar-status=session-started],.mvh[ar-status=object-placed]{left:0;width:100%;height:100%;opacity:1;pointer-events:auto;z-index:50}
 .rdb{width:100%;margin-top:6px}
 .ldl.how{max-width:360px;gap:12px}
 .ldl.how li{font:15px/1.35 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink)}
@@ -402,7 +402,7 @@ label[for=ms],label[for=d]{display:none!important}
   </section>
 
   <section class="step" id="s7" hidden></section>
-  <model-viewer id="mv" class="mvh" alt="Painel de LED BSL Light montado em tamanho real" loading="eager" reveal="manual" ar ar-modes="scene-viewer webxr quick-look" ar-scale="fixed" ar-placement="floor" environment-image="neutral" exposure="1">
+  <model-viewer id="mv" class="mvh" alt="Painel de LED BSL Light montado em tamanho real" loading="eager" reveal="manual" ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor" environment-image="neutral" exposure="1">
     <div slot="ar-button" hidden></div>
   </model-viewer>
 </div>
@@ -1059,9 +1059,13 @@ const mv=$('mv'), sid=()=>(String(st.w)+'x'+String(st.h)).replace(/\./g,'-');
 function arLoad(){ const base='modelos/painel-'+sid(), src=base+'.glb'; if(!mv.src||!mv.src.endsWith(src)) mv.src=src; mv.iosSrc=base+'.usdz'; }
 function openAR(){
   arLoad();
+  try{ localStorage.setItem('bslAR',JSON.stringify({w:st.w,h:st.h,nome:st.nome,t:Date.now()})); }catch(e){}
   if(mv.canActivateAR){ px('ViewContent',{content_name:'ar'}); mv.activateAR(); }
   else { $('rdS').textContent='Para ver o painel no seu espaço, abra esta página no celular.'; }
 }
+mv.addEventListener('ar-status',e=>{ if(e.detail.status==='failed') $('rdS').textContent='Não conseguimos abrir a câmera neste celular. Atualize o Chrome e o app Google e toque de novo.'; });
+// voltou do visualizador do Google sem abrir: retoma na tela de pronto em vez de recomeçar
+if(location.hash.includes('model-viewer-no-ar-fallback')){ try{ const d=JSON.parse(localStorage.getItem('bslAR')||'null'); if(d&&Date.now()-(d.t||0)<3600e3){ st.w=d.w; st.h=d.h; st.nome=d.nome||''; go(6); ldTimers.forEach(clearTimeout); ldTimers=[]; cancelAnimationFrame(tutRAF); tutRAF=0; $('ldA').hidden=true; $('ldB').hidden=true; $('ldC').hidden=false; $('rdT').textContent=(st.nome?st.nome+', ':'')+'sua visualização está pronta!'; $('rdS').textContent='O app do Google não abriu a câmera. Toque de novo para tentar pelo navegador, ou atualize o app Google.'; arLoad(); } }catch(e){} try{ history.replaceState(null,'',location.pathname); }catch(e){} }
 $('openAR').addEventListener('click',openAR);
 $('kauan').href='https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent('Olá, Kauan! Vim pelo site e gostaria de um orçamento.');
 $('redo').addEventListener('click',()=>{st.uso=null;st.cen=null;document.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));go(1);});
