@@ -1085,7 +1085,7 @@ function arMode(){ // ql = AR do iPhone (Safari) · ios-hand = iPhone fora do Sa
 // parede: nos ambientes de parede o painel abre preso na parede
 const MG=0.96, GRANDES=['8x3','8x4','9x3','10x5'];
 const ehMag=()=>{ try{ return /indoor/i.test(recomenda().t); }catch(e){ return false; } };
-const ehParede=()=>{ try{ return cen().k==='wall'; }catch(e){ return false; } };
+const ehParede=()=>{ try{ const c=cen(); return c.k==='wall'&&c.id!=='piscina'; }catch(e){ return false; } }; // piscina: no chão
 const ehTotem=()=>{ try{ return cen().k==='totem'; }catch(e){ return false; } };
 let comPoste=true;
 function arSize(w,h){
