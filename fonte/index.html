@@ -271,6 +271,7 @@ label[for=ms],label[for=d]{display:none!important}
 .cens.list .cen b{padding:0}.cens.list .cen small{padding:2px 0 0}
 /* ===== visualização em 3D (AR) ===== */
 .arb{width:100%;min-height:54px;font-size:16px}
+.arb2{margin-top:8px;min-height:46px;border:1.5px solid var(--line)}
 .arnote{margin:8px 0 0;font-size:12.5px;color:var(--mut);text-align:center;line-height:1.35}
 .arv{position:fixed;inset:0;z-index:40;background:radial-gradient(ellipse at 50% 25%,#2a0a0e,#0a0a0b 70%);display:flex;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));overflow:auto;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .arv[hidden]{display:none}
@@ -1016,7 +1017,7 @@ function resultado(){
   // pequeno ajuste no valor do m² (alguns reais) para o resultado sair "quebrado"; mesma escolha = mesmo valor
   const seed=Math.round(st.w*100+st.h*37+st.d*13+USOS.indexOf(u)*7);
   const lo=Math.round(area*(PRECO_M2[0]-(3+(seed*7919)%15))), hi=Math.round(area*(PRECO_M2[1]-(2+(seed*31+11)%17)));
-  $('rtitle').textContent=st.nome+', este é o seu painel';
+  $('rtitle').textContent=(st.nome?st.nome+', este':'Este')+' é o seu painel';
   $('rmodel').textContent=m.n; $('rlinha').textContent='Modelo indicado · '+m.t;
   $('rprice').textContent=brl(lo)+' – '+brl(hi);
   const cel=[['Finalidade',u.t,'w2'],['Tamanho',fmtM(st.w)+' × '+fmtM(st.h)+' m'],['Modelo',m.n],['Resolução',cols+'×'+rows+' px'],['Polegadas',Math.round(Math.hypot(st.w,st.h)/0.0254)+'"']];
@@ -1085,25 +1086,29 @@ function arMode(){ // ql = AR do iPhone (Safari) · ios-hand = iPhone fora do Sa
 const MG=0.96, GRANDES=['8x3','8x4','9x3','10x5'];
 const ehMag=()=>{ try{ return /indoor/i.test(recomenda().t); }catch(e){ return false; } };
 const ehParede=()=>{ try{ return cen().k==='wall'; }catch(e){ return false; } };
+const ehTotem=()=>{ try{ return cen().k==='totem'; }catch(e){ return false; } };
+let comPoste=true;
 function arSize(w,h){
-  const wall=ehParede(), suf=wall?'-p':'';
+  const wall=ehParede(), totem=!wall&&ehTotem()&&!ehMag(), suf=wall?'-p':(totem&&comPoste?'-t':'');
   if(ehMag()){ const c=Math.round(w/MG), r=Math.round(h/MG); if(c<1||r<1||c>10||r>5) return null;
     return {w:+(c*MG).toFixed(2),h:+(r*MG).toFixed(2),c,r,mag:true,wall,id:'m'+c+'x'+r+suf,exato:Math.abs(c*MG-w)<0.011&&Math.abs(r*MG-h)<0.011}; }
   let a=Math.max(1,Math.round(w*2)/2), b=Math.max(1,Math.round(h*2)/2);
   const dim=(x,y)=>(String(x)+'x'+String(y)).replace(/\./g,'-');
-  if(!(a*b<=21&&a<=8&&b<=4)&&GRANDES.includes(dim(a,b))) return {w:a,h:b,wall,id:dim(a,b)+suf,exato:Math.abs(a-w)<1e-6&&Math.abs(b-h)<1e-6};
+  if(!(a*b<=21&&a<=8&&b<=4)&&GRANDES.includes(dim(a,b))) return {w:a,h:b,wall,totem,id:dim(a,b)+suf,exato:Math.abs(a-w)<1e-6&&Math.abs(b-h)<1e-6};
   if(a%1&&b%1){ const c=[[a-0.5,b],[a+0.5,b],[a,b-0.5],[a,b+0.5]].filter(([x,y])=>x>=1&&y>=1&&x<=8&&y<=4&&x*y<=21);
     c.sort((p,q)=>Math.abs(p[0]*p[1]-w*h)-Math.abs(q[0]*q[1]-w*h)); if(!c.length) return null; [a,b]=c[0]; }
   if(a>8||b>4||a*b>21){ // medida grande: usa a maior das prontas que caiba na proporção
     const g=GRANDES.map(x=>x.split('x').map(Number)).sort((p,q)=>Math.abs(p[0]-w)+Math.abs(p[1]-h)-Math.abs(q[0]-w)-Math.abs(q[1]-h))[0];
     if(Math.abs(g[0]-w)>1.5||Math.abs(g[1]-h)>1) return null; [a,b]=g; }
-  return {w:a,h:b,wall,id:dim(a,b)+suf,exato:Math.abs(a-w)<1e-6&&Math.abs(b-h)<1e-6};
+  return {w:a,h:b,wall,totem,id:dim(a,b)+suf,exato:Math.abs(a-w)<1e-6&&Math.abs(b-h)<1e-6};
 }
 const MODE=arMode();
 let xp=false, arCur=null;
 const ARR='<span class="arr" aria-hidden="true">→</span>';
 const medTxt=s=>fmtM(s.w)+' × '+fmtM(s.h)+' m';
-function arBtn(s){ return `<button type="button" class="btn hb1 arb" id="arBtn"><span>${xp?'Ver '+esc(medTxt(s))+' no seu espaço':'Visualizar no seu espaço em 3D'}</span>${ARR}</button>`; }
+function arBtn(s){
+  if(s.totem) return `<button type="button" class="btn hb1 arb" id="arBtn" data-poste="1"><span>${xp?'Ver '+esc(medTxt(s))+' com poste':'Visualizar com poste em 3D'}</span>${ARR}</button><button type="button" class="btn ghost arb arb2" id="arBtn2" data-poste="0">Ver sem poste</button><p class="arnote">O poste aparece só para você ver o painel na altura (2,6 m do chão). A BSL Light não vende o poste.</p>`;
+  return `<button type="button" class="btn hb1 arb" id="arBtn"><span>${xp?'Ver '+esc(medTxt(s))+' no seu espaço':'Visualizar no seu espaço em 3D'}</span>${ARR}</button>`; }
 function renderCTA(grupo){
   const s=arSize(st.w,st.h), pode=s&&MODE!=='old'&&MODE!=='desk';
   if(xp){ $('rtitle').textContent='Gostou dessa medida? Tente outras.'; syncX(); }
@@ -1115,11 +1120,12 @@ function renderCTA(grupo){
   }
   if(xp){ renderCTA0(grupo); $('cta').insertAdjacentHTML('afterbegin',arBtn(s)); }
   else $('cta').innerHTML=arBtn(s)+(s.exato?'':`<p class="arnote">Na visualização o painel aparece com ${esc(medTxt(s))}, a medida mais próxima em placas de ${s.mag?'96 × 96 cm':'50 cm'}.</p>`);
-  $('arBtn').addEventListener('click',clicou3D);
+  $('arBtn').addEventListener('click',clicou3D); if($('arBtn2')) $('arBtn2').addEventListener('click',clicou3D);
 }
 let jaViu=false; try{ jaViu=localStorage.getItem('bsl3dViu')==='1'; }catch(e){}
 function marcaViu(){ jaViu=true; try{ localStorage.setItem('bsl3dViu','1'); }catch(e){} }
-function clicou3D(){
+function clicou3D(e){
+  const b=e&&e.currentTarget; comPoste=!(b&&b.dataset.poste==='0');
   if(MODE==='ios-hand') return handoffIOS();
   if(jaViu){ arCur=arSize(st.w,st.h); return openAR(true); } // já viu as instruções: abre direto
   openOverlay();
@@ -1175,7 +1181,7 @@ function closeOverlay(){ ldTok++; stopTut(); $('arv').hidden=true; document.docu
 $('arX').addEventListener('click',closeOverlay);
 /* ---- abrir a câmera ---- */
 function intentURL(s){
-  const file=location.origin+'/ar/v6/a/'+s.id+'.gltf';
+  const file=location.origin+'/ar/v7/a/'+s.id+'.gltf';
   const q='file='+encodeURIComponent(file)+'&mode=ar_preferred&resizable=false&disable_occlusion=true'+(s.wall?'&enable_vertical_placement=true':'')+'&title='+encodeURIComponent('Painel de LED '+medTxt(s)+' · BSL Light')+(st.waLink?'&link='+encodeURIComponent(st.waLink):'');
   return 'intent://arvr.google.com/scene-viewer/1.0?'+q+'#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(stateURL('svf'))+';end;';
 }
