@@ -1118,6 +1118,7 @@ function arSize(w,h){
   return ok(x,y)?fim(x,y):null;
 }
 const ehMag=()=>fam()==='m';
+const IOSDIR=id=>id==='m7x3_30-p'?'/ar/v11/i/':'/ar/v9/i/'; // 7x3 do link: arquivo novo que fica na parede do iPhone
 const MODE=arMode();
 let xp=false, arCur=null;
 const ARR='<span class="arr" aria-hidden="true">→</span>';
@@ -1190,7 +1191,7 @@ function openOverlay(){
     $('arSpin').hidden=true; $('arT').textContent=(st.nome?st.nome+', s':'S')+'ua visualização está pronta!';
     $('arGo').className='btn hb1 rdb lit'; $('arGo').removeAttribute('aria-disabled'); hapt(); };
   tutCb=()=>{ viu=true; marcaViu(); libera(); }; startTut();
-  const load=MODE==='ql'?fetch('/ar/v9/i/'+arCur.id+'.usdz',{cache:'force-cache'}).then(r=>r.blob()).catch(()=>{}):Promise.resolve();
+  const load=MODE==='ql'?fetch(IOSDIR(arCur.id)+arCur.id+'.usdz',{cache:'force-cache'}).then(r=>r.blob()).catch(()=>{}):Promise.resolve();
   Promise.race([load,new Promise(r=>setTimeout(r,20000))]).then(()=>{ carregou=true; libera(); });
 }
 function closeOverlay(){ ldTok++; stopTut(); $('arv').hidden=true; document.documentElement.style.overflow=''; }
@@ -1208,7 +1209,7 @@ function openAR(direto){
   if(MODE==='ql'){
     document.querySelectorAll('a[rel=ar]').forEach(x=>x.remove());
     const a=document.createElement('a'); a.rel='ar'; a.style.display='none';
-    a.href='/ar/v9/i/'+s.id+'.usdz#allowsContentScaling=0&callToAction='+encodeURIComponent('Falar com o Kauan')+'&checkoutTitle='+encodeURIComponent('Painel de LED '+medTxt(s))+'&checkoutSubtitle='+encodeURIComponent('BSL Light · orçamento pelo WhatsApp');
+    a.href=IOSDIR(s.id)+s.id+'.usdz#allowsContentScaling=0&callToAction='+encodeURIComponent('Falar com o Kauan')+'&checkoutTitle='+encodeURIComponent('Painel de LED '+medTxt(s))+'&checkoutSubtitle='+encodeURIComponent('BSL Light · orçamento pelo WhatsApp');
     a.appendChild(document.createElement('img')); document.body.appendChild(a);
     a.addEventListener('message',e=>{ if(e.data==='_apple_ar_quicklook_button_tapped'&&st.waLink){ px('Contact',{content_name:'ar'}); location.href=st.waLink; } },false);
     window.__ar=a.href; a.click(); setTimeout(voltouAR,1000); return;
