@@ -8,7 +8,7 @@ Cópia do simulador de orçamento (bsl-light.vercel.app) com uma diferença: na 
 - Depois de ver no espaço, o resultado vira **"Gostou dessa medida? Tente outras."** com régua de largura e altura (de 50 em 50 cm, até 18 m²; largura até 8 m, altura até 4 m).
 
 ## Arquivos 3D
-`ar/v2/i/<medida>.usdz` (iPhone) e `ar/v2/a/<medida>.gltf` + `base.bin` + texturas (Android). Medida no nome: `4x2`, `3x1-5`, `5-5x2` etc.
+`ar/v2/i/<medida>.usdz` (iPhone) e `ar/v3/a/<medida>.gltf` (versão leve: texturas até 2048, sem relevo na traseira) + `base.bin` + texturas (Android). Medida no nome: `4x2`, `3x1-5`, `5-5x2` etc.
 O painel em 3D é sempre o gabinete Rental Outdoor P3.91 de 50×100 cm (deitado quando a altura quebra em meio metro).
 Se gerar os modelos de novo, troque a pasta para `ar/v3/` e ajuste `AR_BASE` no index.html (os arquivos ficam em cache por 1 ano).
 

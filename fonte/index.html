@@ -1155,14 +1155,14 @@ function openOverlay(){
     $('arSpin').hidden=true; $('arT').textContent=(st.nome?st.nome+', s':'S')+'ua visualização está pronta!';
     $('arGo').className='btn hb1 rdb lit'; $('arGo').removeAttribute('aria-disabled'); hapt(); };
   tutCb=()=>{ viu=true; marcaViu(); libera(); }; startTut();
-  const load=MODE==='ql'?fetch(AR_BASE+'i/'+arCur.id+'.usdz',{cache:'force-cache'}).then(r=>r.blob()).catch(()=>{}):Promise.resolve();
+  const load=MODE==='ql'?fetch('/ar/v2/i/'+arCur.id+'.usdz',{cache:'force-cache'}).then(r=>r.blob()).catch(()=>{}):Promise.resolve();
   Promise.race([load,new Promise(r=>setTimeout(r,20000))]).then(()=>{ carregou=true; libera(); });
 }
 function closeOverlay(){ ldTok++; stopTut(); $('arv').hidden=true; document.documentElement.style.overflow=''; }
 $('arX').addEventListener('click',closeOverlay);
 /* ---- abrir a câmera ---- */
 function intentURL(s){
-  const file=location.origin+AR_BASE+'a/'+s.id+'.gltf';
+  const file=location.origin+'/ar/v3/a/'+s.id+'.gltf';
   const q='file='+encodeURIComponent(file)+'&mode=ar_preferred&resizable=false&disable_occlusion=true&title='+encodeURIComponent('Painel de LED '+medTxt(s)+' · BSL Light')+(st.waLink?'&link='+encodeURIComponent(st.waLink):'');
   return 'intent://arvr.google.com/scene-viewer/1.0?'+q+'#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(stateURL('svf'))+';end;';
 }
@@ -1173,7 +1173,7 @@ function openAR(direto){
   if(MODE==='ql'){
     document.querySelectorAll('a[rel=ar]').forEach(x=>x.remove());
     const a=document.createElement('a'); a.rel='ar'; a.style.display='none';
-    a.href=AR_BASE+'i/'+s.id+'.usdz#allowsContentScaling=0&callToAction='+encodeURIComponent('Falar com o Kauan')+'&checkoutTitle='+encodeURIComponent('Painel de LED '+medTxt(s))+'&checkoutSubtitle='+encodeURIComponent('BSL Light · orçamento pelo WhatsApp');
+    a.href='/ar/v2/i/'+s.id+'.usdz#allowsContentScaling=0&callToAction='+encodeURIComponent('Falar com o Kauan')+'&checkoutTitle='+encodeURIComponent('Painel de LED '+medTxt(s))+'&checkoutSubtitle='+encodeURIComponent('BSL Light · orçamento pelo WhatsApp');
     a.appendChild(document.createElement('img')); document.body.appendChild(a);
     a.addEventListener('message',e=>{ if(e.data==='_apple_ar_quicklook_button_tapped'&&st.waLink){ px('Contact',{content_name:'ar'}); location.href=st.waLink; } },false);
     a.click(); setTimeout(voltouAR,1000); return;
