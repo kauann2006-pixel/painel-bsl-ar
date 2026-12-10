@@ -14,3 +14,7 @@ Se gerar os modelos de novo, troque a pasta para `ar/v3/` e ajuste `AR_BASE` no 
 
 ## Configuração
 No topo do index.html: `SHEET_URL` (planilha dos leads) e `PIXEL_ID` (Pixel do Meta), igual ao simulador.
+
+## Código
+O `index.html` da raiz é gerado e vem embaralhado (difícil de ler e copiar). O código legível fica em `fonte/index.html`, que não vai para o site (`.vercelignore`).
+Para mudar algo: edite `fonte/index.html` e rode `node fonte/gerar.mjs` (precisa de `npm i javascript-obfuscator`).
