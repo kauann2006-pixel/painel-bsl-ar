@@ -308,6 +308,7 @@ label[for=ms],label[for=d]{display:none!important}
 .iabDot{animation:iabp 1.2s ease-in-out infinite;transform-origin:center}@keyframes iabp{50%{transform:scale(1.18)}}
 .iabL{margin:0 0 8px;padding-left:22px;font:15px/1.45 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);text-align:left}.iabL li{margin:4px 0}
 #fig6 .tl,#hint6{display:none}
+.res6.lk .spec,.res6.lk .cost,.res6.lk #redo,.res6.lk .xsz,.res6.lk .arnote{display:none}
 .res6 .rt{margin:12px 0 2px}
 /* tente outras medidas (depois de ver no espaço) */
 .xsz{flex:none;margin-top:6px}
@@ -1120,7 +1121,7 @@ function arSize(w,h){
 const ehMag=()=>fam()==='m';
 const IOSDIR=id=>id==='m7x3_30-p'?'/ar/v11/i/':'/ar/v9/i/'; // 7x3 do link: arquivo novo que fica na parede do iPhone
 const MODE=arMode();
-let xp=false, arCur=null;
+let xp=false, arCur=null, LINK=false; // LINK: aberto pelo ?medida= (só o botão de ver no espaço)
 const ARR='<span class="arr" aria-hidden="true">→</span>';
 const medTxt=s=>fmtM(s.w)+' × '+fmtM(s.h)+' m';
 function arBtn(s){
@@ -1135,7 +1136,8 @@ function renderCTA(grupo){
     if(nota) $('cta').insertAdjacentHTML('beforeend',`<p class="arnote">${nota}</p>`);
     return;
   }
-  if(xp){ renderCTA0(grupo); $('cta').insertAdjacentHTML('afterbegin',arBtn(s)); }
+  if(LINK){ $('cta').innerHTML=arBtn(s); }
+  else if(xp){ renderCTA0(grupo); $('cta').insertAdjacentHTML('afterbegin',arBtn(s)); }
   else $('cta').innerHTML=arBtn(s)+(s.exato?'':`<p class="arnote">Na visualização o painel aparece com ${esc(medTxt(s))}, a medida mais próxima em placas de ${s.mag?'96 × 96 cm':'50 cm'}.</p>`);
   $('arBtn').addEventListener('click',clicou3D); if($('arBtn2')) $('arBtn2').addEventListener('click',clicou3D);
 }
@@ -1241,7 +1243,7 @@ async function logAR(etapa){
 }
 $('arGo').addEventListener('click',()=>openAR());
 // voltou da câmera: a tela do orçamento vira "tente outras medidas"
-function voltouAR(){ closeOverlay(); enterExplore(); }
+function voltouAR(){ closeOverlay(); if(!LINK) enterExplore(); }
 /* ---- tente outras medidas ---- */
 function enterExplore(){
   if(xp) return; xp=true; $('s6').classList.add('xp');
@@ -1323,7 +1325,7 @@ $('redo').addEventListener('click',()=>{ xp=false; $('s6').classList.remove('xp'
   if(!raw&&med){ p.delete('medida'); try{ history.replaceState(null,'',location.pathname+(p.toString()?'?'+p.toString():'')); }catch(e){}
     st.uso='pub_in'; st.cen='loja'; st.d=5; st.nec='imediato'; st.nome=''; // link pronto: painel fixo indoor (magnético P3.0)
     const s0=arSize(+med[1],+med[2]); if(s0){ st.w=s0.w; st.h=s0.h;
-      resultado(); go(7); enterExplore(); if(MODE==='ql'||MODE==='sv') openOverlay(); } }
+      LINK=true; $('s6').classList.add('lk'); resultado(); go(7); if(MODE==='ql'||MODE==='sv') openOverlay(); } }
   if(raw){ const fail=p.has('svf'); p.delete('v3d'); p.delete('svf');
     try{ history.replaceState(null,'',location.pathname+(p.toString()?'?'+p.toString():'')); }catch(e){}
     try{ const o=JSON.parse(raw);
