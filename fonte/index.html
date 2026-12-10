@@ -1162,7 +1162,7 @@ function closeOverlay(){ ldTok++; stopTut(); $('arv').hidden=true; document.docu
 $('arX').addEventListener('click',closeOverlay);
 /* ---- abrir a câmera ---- */
 function intentURL(s){
-  const file=location.origin+'/ar/v3/a/'+s.id+'.gltf';
+  const file=location.origin+'/ar/v4/a/'+s.id+'.gltf';
   const q='file='+encodeURIComponent(file)+'&mode=ar_preferred&resizable=false&disable_occlusion=true&title='+encodeURIComponent('Painel de LED '+medTxt(s)+' · BSL Light')+(st.waLink?'&link='+encodeURIComponent(st.waLink):'');
   return 'intent://arvr.google.com/scene-viewer/1.0?'+q+'#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(stateURL('svf'))+';end;';
 }
@@ -1176,12 +1176,12 @@ function openAR(direto){
     a.href='/ar/v2/i/'+s.id+'.usdz#allowsContentScaling=0&callToAction='+encodeURIComponent('Falar com o Kauan')+'&checkoutTitle='+encodeURIComponent('Painel de LED '+medTxt(s))+'&checkoutSubtitle='+encodeURIComponent('BSL Light · orçamento pelo WhatsApp');
     a.appendChild(document.createElement('img')); document.body.appendChild(a);
     a.addEventListener('message',e=>{ if(e.data==='_apple_ar_quicklook_button_tapped'&&st.waLink){ px('Contact',{content_name:'ar'}); location.href=st.waLink; } },false);
-    a.click(); setTimeout(voltouAR,1000); return;
+    window.__ar=a.href; a.click(); setTimeout(voltouAR,1000); return;
   }
   if(MODE==='sv'){
     let saiu=false; const vh=()=>{ if(document.visibilityState==='hidden'){ saiu=true; voltouAR(); } };
     document.addEventListener('visibilitychange',vh);
-    location.href=intentURL(s);
+    const iu=intentURL(s); window.__ar=iu; location.href=iu;
     setTimeout(()=>{ document.removeEventListener('visibilitychange',vh); if(saiu||document.visibilityState!=='visible') return;
       const msg='Não abriu? Atualize o app Google e o Chrome pela Play Store e toque de novo.';
       if(IAB) howAndroid(); else if($('arv').hidden){ showB('A câmera não abriu',msg); $('arBSpin').hidden=true; $('arBBtns').innerHTML='<button type="button" class="btn link" id="arBack">Voltar</button>'; $('arBack').addEventListener('click',closeOverlay); } else { $('arMsg').hidden=false; $('arMsg').textContent=msg; } },2600);
