@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BSL Light | Painel de LED no seu espaço</title>
+<title>BSL Light | Simulador de Painel de LED</title>
 <meta name="description" content="Descubra o painel de LED ideal para o seu projeto: simule o tamanho em 3D, veja a resolução indicada e receba uma estimativa de valor.">
 <meta name="theme-color" content="#0a0a0b">
 <link rel="icon" href="/icon.png">
@@ -269,65 +269,26 @@ label[for=ms],label[for=d]{display:none!important}
 .cens.list .cen{flex-direction:row;align-items:center;gap:10px}
 .cens.list .ph{flex:none;width:116px}
 .cens.list .cen b{padding:0}.cens.list .cen small{padding:2px 0 0}
-</style>
-<script>
-/* Celular sem condição de abrir a câmera 3D vai direto para o orçamento normal (bsl-light.vercel.app).
-   Computador não é redirecionado. Para testar sem o bloqueio: adicione ?forcar=1 no link. */
-(function(){
-  var ALVO='https://bsl-light.vercel.app/';
-  var SO_IPHONE=true; // true: todo Android vai para o orçamento normal; false: Android com câmera 3D também simula
-  var q=location.search||'';
-  if(/[?&]forcar=1/.test(q)) return;
-  var ua=navigator.userAgent||'';
-  var iOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  var android=/Android/i.test(ua);
-  if(!iOS&&!android) return;
-  var html=document.documentElement; html.style.visibility='hidden';
-  var ir=function(){ var limpa=q.replace(/([?&])forcar=1&?/,'$1'); location.replace(ALVO+(limpa&&limpa!=='?'?limpa:'')); };
-  var ok=function(){ html.style.visibility=''; };
-  setTimeout(ok,2500); // nunca deixa a página escondida
-  if(iOS){
-    var m=ua.match(/OS (\d+)_/), v=m?+m[1]:0, a=document.createElement('a');
-    if(/Instagram|FBAN|FBAV|FBIOS|FB_IAB|Barcelona|musical_ly|BytedanceWebview|TikTok|LinkedInApp|Snapchat|Pinterest|MicroMessenger|Line\//.test(ua)){ if(v>=16) ok(); else ir(); return; }
-    var temAR=!!(a.relList&&a.relList.supports&&a.relList.supports('ar'));
-    if(temAR&&v>=16) ok(); else ir();
-    return;
-  }
-  // Android
-  if(SO_IPHONE){ ir(); return; }
-  var inApp=/Instagram|FBAN|FBAV|FB_IAB|FBIOS|Line\/|wv\)/.test(ua);
-  if(inApp&&!/[?&]chrome=1/.test(q)){
-    var url=location.href.replace(/^https?:\/\//,''); url+=(url.indexOf('?')<0?'?':'&')+'chrome=1';
-    location.href='intent://'+url+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(ALVO+q)+';end';
-    setTimeout(ir,1800); return;
-  }
-  var mem=navigator.deviceMemory||4;
-  if(mem<3){ ir(); return; }
-  var chrome=/Chrome\//.test(ua)&&!/SamsungBrowser|EdgA|OPR|Firefox/.test(ua);
-  if(navigator.xr&&navigator.xr.isSessionSupported){
-    navigator.xr.isSessionSupported('immersive-ar').then(function(s){ if(s) ok(); else if(chrome) ir(); else ok(); },function(){ chrome?ir():ok(); });
-  } else { chrome?ir():ok(); }
-})();
-</script>
-<script type="module" src="./model-viewer.min.js"></script>
-<style>
-.mvh{position:fixed;left:-10px;top:0;width:2px;height:2px;opacity:0;pointer-events:none;z-index:-1}
-.mvh[ar-status=session-started],.mvh[ar-status=object-placed]{left:0;width:100%;height:100%;opacity:1;pointer-events:auto;z-index:50}
-.rdb{width:100%;margin-top:6px}
-.iab{margin-top:4px;text-align:left}.iabS text{stroke:none;paint-order:normal}.iabT{font:600 16px/1.3 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);margin:18px 0 8px;text-align:center}.iabS{width:100%;max-width:320px;display:block;margin:0 auto 10px}
-.iabDot{animation:iabp 1.2s ease-in-out infinite;transform-origin:262px 30px}@keyframes iabp{50%{transform:scale(1.18)}}
-.iabL{margin:0 0 8px;padding-left:22px;font:15px/1.45 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink)}.iabL li{margin:4px 0}
-@media (prefers-reduced-motion:reduce){.iabDot{animation:none}}
-.ldl.how{max-width:360px;gap:12px}
-.ldl.how li{font:15px/1.35 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink)}
-.ldl.how li::before{content:attr(data-n);flex:none;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#fff;font:700 12px/22px Archivo,system-ui,sans-serif;text-align:center}
-.ldh{color:var(--mut);margin:-8px 0 10px;font-size:14px}
-.ld{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* ===== visualização em 3D (AR) ===== */
+.arb{width:100%;min-height:54px;font-size:16px}
+.arnote{margin:8px 0 0;font-size:12.5px;color:var(--mut);text-align:center;line-height:1.35}
+.arv{position:fixed;inset:0;z-index:40;background:radial-gradient(ellipse at 50% 25%,#2a0a0e,#0a0a0b 70%);display:flex;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));overflow:auto;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.arv[hidden]{display:none}
+.arin{width:100%;max-width:400px;text-align:center}
+.arin[hidden]{display:none}
+.arx{position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;width:44px;height:44px;border:0;background:transparent;color:var(--mut);font:400 30px/1 system-ui,sans-serif;cursor:pointer;z-index:2}
+.arv .spin{width:40px;height:40px;border-width:3px;margin:0 auto 14px}
+.arv .spin.ok{animation:none;border-color:var(--acc)}
+.arv .ldt{margin:0 0 4px}
+.arv .ldh{color:var(--mut);margin:0 0 10px;font-size:14px}
+.arv .rdb{width:100%;margin-top:6px}
+.arv .rdb[disabled]{opacity:.45;pointer-events:none}
+.arv .lds{margin:0 0 14px;color:var(--mut)}
 .x2{position:fixed;top:max(18px,env(safe-area-inset-top));right:16px;background:rgba(255,255,255,.14);color:#fff;font:700 14px/1 Archivo,system-ui,sans-serif;padding:8px 12px;border-radius:16px;z-index:6;pointer-events:none}
 .x2[hidden]{display:none}
-.tut{width:min(260px,70vw);margin:0 auto}.tut svg{width:100%;height:auto;display:block}
-.tutT{font:600 19px/1.3 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);min-height:3.9em;margin:8px auto 10px;max-width:320px;text-wrap:balance;transition:opacity .3s}
-.tutD{display:flex;gap:6px;justify-content:center;margin-bottom:6px}.tutD i{width:22px;height:4px;background:var(--line);border-radius:2px;overflow:hidden;position:relative}
+.tut{width:min(240px,62vw);margin:0 auto}.tut svg{width:100%;height:auto;display:block}
+.tutT{font:600 18px/1.3 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);min-height:3.9em;margin:8px auto 10px;max-width:320px;text-wrap:balance}
+.tutD{display:flex;gap:6px;justify-content:center;margin-bottom:12px}.tutD i{width:22px;height:4px;background:var(--line);border-radius:2px;overflow:hidden;position:relative}
 .tutD i.done{background:var(--acc)}.tutD i.on::after{content:'';position:absolute;inset:0;background:var(--acc);transform-origin:left;animation:tbar var(--d,4.2s) linear forwards}
 @keyframes tbar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .tut svg *{transform-box:fill-box}
@@ -340,7 +301,21 @@ label[for=ms],label[for=d]{display:none!important}
 .a-zoom{animation:zoom 2.8s ease-in-out infinite alternate;transform-origin:center}@keyframes zoom{from{transform:scale(.55)}to{transform:scale(1.9)}}
 .a-walk{animation:walk 2.8s ease-in-out infinite alternate}@keyframes walk{from{transform:translateY(10px)}to{transform:translateY(-6px)}}
 .a-tap{animation:tap 1.4s ease-in-out infinite}@keyframes tap{0%,100%{transform:translate(0,10px)}45%,60%{transform:translate(0,0)}}
-@media (prefers-reduced-motion:reduce){.tut svg *{animation:none!important}.tutD i.on::after{animation:none;transform:none}}
+.iabS text{stroke:none;paint-order:normal}.iabT{font:600 16px/1.3 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);margin:18px 0 8px}.iabS{width:100%;max-width:320px;display:block;margin:0 auto 10px}
+.iabDot{animation:iabp 1.2s ease-in-out infinite;transform-origin:center}@keyframes iabp{50%{transform:scale(1.18)}}
+.iabL{margin:0 0 8px;padding-left:22px;font:15px/1.45 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);text-align:left}.iabL li{margin:4px 0}
+/* tente outras medidas (depois de ver no espaço) */
+.xsz{flex:none;margin-top:6px}
+.xsz .field{margin:2px 0}
+.xsz .field label{font-size:14px}
+.xsz .row{display:flex;align-items:center;gap:8px}
+.xsz .pm{width:40px;height:40px}
+.xsz .dw input{height:40px}
+.xsz .xh{margin:2px 0 0;font-size:12px;color:var(--mut)}
+.res6.xp .spec,.res6.xp .cost small{display:none}
+.res6.xp .cost{margin:6px 0}
+.res6.xp .cta .btn.wa{margin-top:8px}
+@media (prefers-reduced-motion:reduce){.tut svg *,.iabDot{animation:none!important}.tutD i.on::after{animation:none;transform:none}}
 </style>
 </head>
 <body>
@@ -356,7 +331,7 @@ label[for=ms],label[for=d]{display:none!important}
         <p class="hsub">Painéis de LED</p>
       </div>
       <div class="hbtns">
-        <button class="btn hb1" data-go="3"><span>Aperte aqui para ver o painel em tamanho real no seu espaço</span><span class="arr" aria-hidden="true">→</span></button>
+        <button class="btn hb1" data-go="1"><span>Aperte aqui para descobrir o modelo adequado para o seu caso</span><span class="arr" aria-hidden="true">→</span></button>
         <a class="btn ghost hb2" id="kauan" href="#" target="_blank" rel="noopener">Já sei o que preciso e quero seguir para um orçamento com o Kauan</a>
       </div>
     </div>
@@ -379,9 +354,9 @@ label[for=ms],label[for=d]{display:none!important}
     <div class="fig" id="fig"><canvas id="cv3" aria-label="Painel em 3D, arraste para girar"></canvas><p class="hint" id="hint">Arraste para girar</p>
       <div class="tl"><h2 class="qt">Qual tamanho você imagina?</h2><b class="sz" id="sz"></b><p class="pop" id="pop" hidden></p></div>
       <div class="panel">
-        <div id="mStd"><div class="field ms"><label for="ms">Medida <output id="mo"></output></label><div class="row msr"><button class="stp" data-s="-1" aria-label="Medida menor">‹</button><div class="msw"><span class="bub" id="bms" aria-hidden="true"></span><input type="range" id="ms" min="0" max="5" step="1" aria-label="Medida do painel"><div class="ticks" id="ticks"></div></div><button class="stp" data-s="1" aria-label="Medida maior">›</button></div></div><button type="button" class="btn link mtg" id="toCustom" hidden>Tenho uma medida específica</button></div>
+        <div id="mStd"><div class="field ms"><label for="ms">Medida <output id="mo"></output></label><div class="row msr"><button class="stp" data-s="-1" aria-label="Medida menor">‹</button><div class="msw"><span class="bub" id="bms" aria-hidden="true"></span><input type="range" id="ms" min="0" max="5" step="1" aria-label="Medida do painel"><div class="ticks" id="ticks"></div></div><button class="stp" data-s="1" aria-label="Medida maior">›</button></div></div><button type="button" class="btn link mtg" id="toCustom">Tenho uma medida específica</button></div>
         <div id="mCus" hidden><p class="mtit">Digite a medida do painel</p><div class="mi"><label for="iw">Largura<span class="mib"><input id="iw" type="text" inputmode="decimal" autocomplete="off" placeholder="3,0"><b>m</b></span></label><span class="mx">×</span><label for="ih">Altura<span class="mib"><input id="ih" type="text" inputmode="decimal" autocomplete="off" placeholder="2,0"><b>m</b></span></label></div><p class="mnote" id="mnote"></p><button type="button" class="btn link mtg" id="toStd">Ver medidas padrão</button></div>
-        <div class="pnav"><button class="btn ghost fback" data-go="0">Voltar</button><button class="btn fab" id="fab" data-go="6">Confirmar medida</button></div>
+        <div class="pnav"><button class="btn ghost fback" data-go="2">Voltar</button><button class="btn fab" id="fab" data-go="4">Confirmar medida</button></div>
       </div>
     </div>
   </section>
@@ -407,46 +382,19 @@ label[for=ms],label[for=d]{display:none!important}
     <div class="ld">
       <canvas id="fw" class="fw" aria-hidden="true"></canvas>
       <div class="ldin" id="ldA">
-        <div class="x2" id="x2" hidden aria-hidden="true">2× ▸▸</div>
-        <h2 class="ldt">Carregando sua visualização em AR</h2>
-        <p class="ldh" id="tutN">Veja como usar</p>
-        <div class="tut"><svg id="tutS" viewBox="0 0 240 190" aria-hidden="true"></svg></div>
-        <p class="tutT" id="tutT" aria-live="polite"></p>
-        <div class="tutD" id="tutD"></div>
-        <button type="button" class="btn link" id="tutSkip">Pular</button>
-        <ul class="ldl" id="ldl" hidden></ul>
+        <div class="spin" aria-hidden="true"></div>
+        <h2 class="ldt">Carregando orçamento estimado</h2>
+        <ul class="ldl" id="ldl"></ul>
       </div>
       <div class="ldin" id="ldB" hidden>
         <svg class="okc" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#e3262d" stroke-width="4"/><path d="M19 33l9 9 17-19" fill="none" stroke="#ececef" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <h2 class="ldt">Falta pouco!</h2>
-        <p class="lds">Para liberar a visualização, digite seu WhatsApp e primeiro nome.</p>
+        <h2 class="ldt">Seu resultado está pronto!</h2>
+        <p class="lds">Para recebê-lo, digite seu telefone e primeiro nome.</p>
         <form id="lead" class="lf" novalidate>
           <div class="inp q" id="fTel"><label for="tel">Qual é o seu WhatsApp?</label><div class="irow"><input id="tel" type="tel" inputmode="numeric" autocomplete="tel" placeholder="(49) 99999-9999"><button class="btn" type="submit" id="okTel">OK</button></div></div>
-          <div class="inp q" id="fNome" hidden><label for="nome">E o seu primeiro nome?</label><div class="irow"><input id="nome" autocomplete="given-name" placeholder="Seu nome"><button class="btn" type="submit">Liberar</button></div><button type="button" class="btn link qb" id="backTel">‹ Alterar WhatsApp</button></div>
+          <div class="inp q" id="fNome" hidden><label for="nome">E o seu primeiro nome?</label><div class="irow"><input id="nome" autocomplete="given-name" placeholder="Seu nome"><button class="btn" type="submit">Ver resultado</button></div><button type="button" class="btn link qb" id="backTel">‹ Alterar WhatsApp</button></div>
           <p class="err" id="err"></p>
         </form>
-      </div>
-      <div class="ldin" id="ldC" hidden>
-        <svg class="okc" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#e3262d" stroke-width="4"/><path d="M19 33l9 9 17-19" fill="none" stroke="#ececef" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <h2 class="ldt" id="rdT">Sua visualização está pronta!</h2>
-        <p class="lds" id="rdS">Toque no botão e aponte o celular para o chão.</p>
-        <button class="btn hb1 rdb" id="openAR"><span>Ver o painel no meu espaço</span><span class="arr" aria-hidden="true">→</span></button>
-        <div class="iab" id="iab" hidden>
-          <button class="btn hb1 rdb" id="toSafari" hidden><span>Abrir no Safari</span><span class="arr" aria-hidden="true">→</span></button>
-          <div id="iabHow" hidden>
-            <p class="iabT">Não abriu pra você? Faça assim:</p>
-            <svg class="iabS" viewBox="0 0 300 120" aria-hidden="true">
-              <rect x="10" y="8" width="280" height="44" rx="10" fill="#1c1c20" stroke="#3a3a40"/>
-              <path d="M28 30l8-8M28 30l8 8" stroke="#ececef" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-              <rect x="60" y="20" width="150" height="20" rx="6" fill="#2a2a2f"/><text x="135" y="34" fill="#9a9aa2" font-size="11" text-anchor="middle" font-family="IBM Plex Sans,sans-serif">painel-bsl-ar.vercel.app</text>
-              <g class="iabDot"><circle cx="262" cy="30" r="15" fill="#e3262d"/><circle cx="254" cy="30" r="2.6" fill="#fff"/><circle cx="262" cy="30" r="2.6" fill="#fff"/><circle cx="270" cy="30" r="2.6" fill="#fff"/></g>
-              <rect x="120" y="64" width="170" height="48" rx="10" fill="#ececef"/><text x="205" y="85" fill="#0a0a0b" font-size="12.5" font-weight="700" text-anchor="middle" font-family="IBM Plex Sans,sans-serif">Abrir no navegador</text><text x="205" y="101" fill="#0a0a0b" font-size="12.5" font-weight="700" text-anchor="middle" font-family="IBM Plex Sans,sans-serif">externo</text>
-              <path d="M262 48 Q262 60 250 66" stroke="#e3262d" stroke-width="2.5" fill="none" marker-end="url(#iabA)"/><defs><marker id="iabA" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7z" fill="#e3262d"/></marker></defs>
-            </svg>
-            <ol class="iabL"><li>Toque nos <b>⋯</b> no canto de cima da tela.</li><li>Escolha <b>Abrir no navegador externo</b>.</li><li>No Safari, toque em <b>Ver o painel no meu espaço</b>.</li></ol>
-            <button type="button" class="btn link" id="copyLink">Ou copie o link e cole no Safari</button>
-          </div>
-        </div>
       </div>
     </div>
   </section>
@@ -459,13 +407,41 @@ label[for=ms],label[for=d]{display:none!important}
     <div class="cta" id="cta"></div>
     <div class="rfoot"><button class="btn link" id="redo">Refazer o quiz</button></div>
   </section>
-
-  <section class="step" id="s7" hidden></section>
-  <model-viewer id="mv" class="mvh" alt="Painel de LED BSL Light montado em tamanho real" loading="eager" reveal="manual" ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor" environment-image="neutral" exposure="1">
-    <div slot="ar-button" hidden></div>
-  </model-viewer>
 </div>
 
+<div class="arv" id="arv" hidden role="dialog" aria-modal="true" aria-labelledby="arT">
+  <div class="x2" id="x2" hidden aria-hidden="true">2× ▸▸</div>
+  <button type="button" class="arx" id="arX" aria-label="Fechar">×</button>
+  <div class="arin" id="arA">
+    <div class="spin" id="arSpin" aria-hidden="true"></div>
+    <h2 class="ldt" id="arT">Carregando visualização</h2>
+    <p class="ldh" id="tutN">Veja como usar</p>
+    <div class="tut"><svg id="tutS" viewBox="0 0 240 190" aria-hidden="true"></svg></div>
+    <p class="tutT" id="tutT" aria-live="polite"></p>
+    <div class="tutD" id="tutD"></div>
+    <button type="button" class="btn hb1 rdb" id="arGo" disabled><span id="arGoT">Carregando…</span><span class="arr" aria-hidden="true">→</span></button>
+    <p class="arnote" id="arMsg" hidden></p>
+  </div>
+  <div class="arin" id="arB" hidden>
+    <div class="spin" id="arBSpin" aria-hidden="true"></div>
+    <h2 class="ldt" id="arBT">Abrindo…</h2>
+    <p class="lds" id="arBS"></p>
+    <div id="arBBtns"></div>
+    <div id="arHow" hidden>
+      <p class="iabT">Não abriu pra você? Faça assim:</p>
+      <svg class="iabS" viewBox="0 0 300 120" aria-hidden="true">
+        <rect x="10" y="8" width="280" height="44" rx="10" fill="#1c1c20" stroke="#3a3a40"/>
+        <path d="M28 30l8-8M28 30l8 8" stroke="#ececef" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <rect x="60" y="20" width="150" height="20" rx="6" fill="#2a2a2f"/><text x="135" y="34" fill="#9a9aa2" font-size="11" text-anchor="middle" font-family="IBM Plex Sans,sans-serif" id="arHost">painel-bsl-ar.vercel.app</text>
+        <g class="iabDot" id="arDots"></g>
+        <rect x="120" y="64" width="170" height="48" rx="10" fill="#ececef"/><text x="205" y="93" fill="#0a0a0b" font-size="13" font-weight="700" text-anchor="middle" font-family="IBM Plex Sans,sans-serif" id="arMenu">Abrir no navegador</text>
+        <path d="M262 48 Q262 60 250 66" stroke="#e3262d" stroke-width="2.5" fill="none" marker-end="url(#iabA)"/><defs><marker id="iabA" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7z" fill="#e3262d"/></marker></defs>
+      </svg>
+      <ol class="iabL" id="arSteps"></ol>
+      <button type="button" class="btn link" id="copyLink">Ou copie o link e cole no navegador</button>
+    </div>
+  </div>
+</div>
 <script>
 {
 /* ===== EDITE AQUI ===== */
@@ -498,7 +474,7 @@ const MODELOS = [
 const CENS = {
   pub_out:[
     {id:'totem',t:'Totem com poste',s:'No poste, como em postos e lojas de rua',k:'totem',base:2.6,w:3,h:2,pre:[[2,1],[1,2],[3,1.5],[3,2],[2,3],[4,2],[2,4],[5,2],[5,3],[6,3],[8,4],[9,3]],foto:''},
-    {id:'fachada',t:'Na fachada',s:'Na parede do prédio, acima da entrada',k:'wall',base:3,w:4,h:2,pre:[[2,1],[2,1.5],[3,1.5],[3,2],[3.5,2],[4,2],[5,3],[6,3]],prop:'porta',foto:''},
+    {id:'fachada',t:'Na fachada',s:'Na parede do prédio, acima da entrada',k:'wall',base:3,w:4,h:2,pre:[[2,1],[1,2],[3,1],[3,1.5],[3,2],[4,2],[2,4],[5,2],[5,3],[6,3],[8,4],[9,3]],prop:'porta',foto:''},
     {id:'vitrine',t:'Na vitrine',s:'Atrás do vidro, virado para a rua',k:'vitrine',base:0.4,w:2,h:2,pre:[[1,2],[2,1],[1.5,2],[2,1.5],[2,2],[3,2],[4,2],[5,2],[5,3]],foto:''}],
   pub_in:[
     {id:'vitrine',t:'Na vitrine',s:'Atrás do vidro, virado para a rua',k:'vitrine',base:0.4,w:2,h:1.5,pre:[[1,2],[2,1],[1.5,2],[2,1.5],[2,2],[3,2],[4,2],[5,2],[5,3]],foto:''},
@@ -543,7 +519,7 @@ const THUMB = {
   suspenso:'<rect width="160" height="110" fill="#33303a"/><rect x="10" y="8" width="140" height="6" fill="#77777f"/><path d="M48 14v20M112 14v20" stroke="#aaa" stroke-width="2"/><rect x="34" y="32" width="92" height="50" fill="#000"/><rect x="36" y="34" width="88" height="46" fill="url(#ledg)"/><rect x="6" y="92" width="148" height="18" fill="#7a5a44"/>'
 };
 
-const st = {uso:'pub_out',cen:'fachada',w:4,h:2,si:5,d:15,nome:'',tel:''};
+const st = {uso:null,cen:null,w:3,h:2,d:10,nome:'',tel:''};
 const $ = id => document.getElementById(id);
 const fmt = (n,dec=1) => n.toLocaleString('pt-BR',{minimumFractionDigits:dec,maximumFractionDigits:dec});
 const brl = n => 'R$ ' + Math.round(n).toLocaleString('pt-BR');
@@ -557,7 +533,7 @@ const fracH = () => Math.abs(st.h-Math.round(st.h))>1e-6;
 // residencial externo (rental 50×100): altura inteira = placas em pé; altura quebrada e largura inteira = deitadas; as duas quebradas = em pé + uma fileira de 50×50
 // fixo indoor na parede: placas 100×100, completando com 50×100 (em pé ou deitadas) quando a medida tem meio metro
 const fixoParede = () => uso().amb==='in'&&cen().k==='wall';
-const cab = () => true ? (!fracH() ? [0.5,1] : [1,0.5]) : uso().id==='res_out' ? (!fracH()||fracW() ? [0.5,1] : [1,0.5])
+const cab = () => uso().id==='res_out' ? (!fracH()||fracW() ? [0.5,1] : [1,0.5])
   : fixoParede() ? [1,1]
   : uso().id==='pub_out'&&quebrada() ? (fracW()?[0.5,1]:[1,0.5]) : cen().k==='suspenso' ? [0.5,1] : (uso().mod || [0.5,0.5]);
 const quebrada = () => [st.w,st.h].some(v=>Math.abs(v-Math.round(v))>1e-6);
@@ -578,13 +554,13 @@ const hapt=(()=>{ let lab=null;
   return ()=>{ try{ if(navigator.vibrate&&navigator.vibrate(12)) return; }catch(e){} try{ lab&&lab.click(); }catch(e){} };
 })();
 const mkView=(id,fig,hint,fab,mode,yaw,pitch)=>({cv:$(id),g:$(id).getContext('2d'),fig:$(fig),hint:$(hint),fab:$(fab),back:document.querySelector('#'+fig+' .fback'),mode,yaw,pitch,zoom:1,raf:0,anim:0,lim:false,dimT:0,fabT:0});
-const v3=Object.assign(mkView('cv3','fig','hint','fab','size',0.55,0.14),{glowT:0,wasPop:false,intro:true});
+const v3=Object.assign(mkView('cv3','fig','hint','fab','size',0.55,0.14),{glowT:0,wasPop:false,intro:false});
 const V2=mkView('cv4','fig4','hint4','fab4','dist',0.95,0.3);
 const V6=mkView('cv6','fig6','hint6','fab6','size',0.55,0.14);
 
 function go(n){
   document.querySelectorAll('.step').forEach((s,i)=>s.classList.toggle('on',i===n));
-  $('prog').hidden = true;
+  $('prog').hidden = n===0;
   const k=Math.min(n,5);
   [...$('prog').children].forEach((b,i)=>b.classList.toggle('on',i<k));
   if(n===2) renderCens();
@@ -997,50 +973,21 @@ $('lead').addEventListener('submit',e=>{
   const nome=$('nome').value.trim().split(/\s+/)[0]||'';
   if(nome.length<2){ $('err').textContent='Digite seu primeiro nome.'; $('nome').focus(); return; }
   $('err').textContent=''; st.nome=nome.charAt(0).toUpperCase()+nome.slice(1);
-  enviarLeadAR(); $('ldB').hidden=true; $('ldC').hidden=false; $('rdT').textContent=st.nome+', sua visualização está pronta!'; readyScreen(); fireworks(); hapt();
+  resultado(); enviarLead(); go(7);
 });
 $('backTel').addEventListener('click',()=>{ $('fNome').hidden=true; $('fTel').hidden=false; $('err').textContent=''; setTimeout(()=>$('tel').focus(),60); });
 // tela de carregamento: frases aparecem uma a uma, depois fogos e o pedido de telefone/nome
-const PHONE=(inner,extra='')=>`<g ${extra}><rect x="78" y="10" width="84" height="156" rx="15" fill="#17171a" stroke="#ececef" stroke-width="3"/><rect x="85" y="22" width="70" height="128" rx="6" fill="#0d0d0f"/><rect x="108" y="14" width="24" height="4" rx="2" fill="#2a2a2f"/><g>${inner}</g></g>`;
-const FLOOR=`<path d="M85 150 L100 104 H140 L155 150Z" fill="#141417"/><path d="M92 128H148M96 116H144M110 104L104 150M130 104L136 150M120 104V150" stroke="#2a2a2f" stroke-width="1"/>`;
-const PANEL=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#000" stroke="#e3262d" stroke-width="1.5"/><rect x="${x+w*0.12}" y="${y+h*0.25}" width="${h*0.5}" height="${h*0.5}" fill="#e3262d" transform="rotate(-12 ${x+w*0.12+h*0.25} ${y+h*0.5})"/><rect x="${x+w*0.45}" y="${y+h*0.32}" width="${w*0.42}" height="${h*0.14}" fill="#ececef"/><rect x="${x+w*0.45}" y="${y+h*0.56}" width="${w*0.3}" height="${h*0.08}" fill="#ffb3b5"/>`;
-const FINGER=(x,y,cls='')=>`<g transform="translate(${x} ${y})"><g class="${cls}"><path d="M-9 0a9 9 0 0 1 18 0v44c10-2 22 2 24 12l2 42h-58l-4-34c-1-8 6-12 12-8l6 6z" fill="#e8b493" stroke="#0a0a0b" stroke-width="2"/><path d="M-5 3a5 5 0 0 1 10 0v6h-10z" fill="#f5d5c0"/></g></g>`;
-const TIP=(x,y)=>`<circle cx="${x}" cy="${y}" r="9" fill="none" stroke="#fff" stroke-width="2" class="a-press"/>`;
-const TUT=[
-  ['Aponte o celular para o chão e mexa devagar até o painel aparecer.',
-   `<ellipse cx="120" cy="170" rx="96" ry="14" fill="#141417"/><ellipse cx="120" cy="170" rx="40" ry="7" fill="none" stroke="#e3262d" stroke-width="2" class="a-ping"/>`+PHONE(FLOOR+`<circle cx="120" cy="128" r="6" fill="none" stroke="#e3262d" stroke-width="2" class="a-ping"/>`,'class="a-sway"')],
-  ['Para mover, toque na parte de baixo do painel ou no chão perto dele, segure e arraste.',
-   PHONE(FLOOR+`<g class="a-drag">${PANEL(100,74,40,24)}${TIP(120,86)}</g>`)+`<g class="a-drag">${FINGER(120,88)}</g>`],
-  ['Para girar, coloque dois dedos na tela e gire.',
-   PHONE(FLOOR+`<g class="a-pan">${PANEL(98,72,44,26)}</g><g class="a-rot"><circle cx="106" cy="104" r="8" fill="none" stroke="#fff" stroke-width="2"/><circle cx="134" cy="104" r="8" fill="none" stroke="#fff" stroke-width="2"/><path d="M106 116a20 20 0 0 0 28 0" fill="none" stroke="#ffd23f" stroke-width="2" marker-end="url(#ah)"/></g>`)+`<defs><marker id="ah" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0 0L6 3L0 6z" fill="#ffd23f"/></marker></defs>`],
-  ['O painel aparece no tamanho real. Chegue perto para ver os LEDs.',
-   `<defs><pattern id="led" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#050505"/><circle cx="2" cy="2" r="1.2" fill="#e3262d"/></pattern><clipPath id="scr"><rect x="85" y="22" width="70" height="128" rx="6"/></clipPath></defs>`+PHONE(`<g clip-path="url(#scr)"><g class="a-zoom"><rect x="96" y="66" width="48" height="28" fill="url(#led)" stroke="#e3262d" stroke-width="1"/></g></g>`,'class="a-walk"')],
-  ['Para sair, toque no X no canto da tela.',
-   PHONE(FLOOR+PANEL(100,70,40,24)+`<circle cx="98" cy="36" r="8" fill="#2a2a2f"/><path d="M94.5 32.5l7 7M101.5 32.5l-7 7" stroke="#fff" stroke-width="2"/><circle cx="98" cy="36" r="11" fill="none" stroke="#fff" stroke-width="2" class="a-ping"/>`)+`<g class="a-tap">${FINGER(98,40)}</g>`]
-];
-const TSTEP=4200;
-function showTut(i){
-  const [t,svg]=TUT[i]; $('tutS').innerHTML=svg; $('tutT').textContent=t; $('tutN').textContent='Veja como usar · '+(i+1)+' de '+TUT.length;
-  $('tutD').innerHTML=TUT.map((_,k)=>`<i class="${k<i?'done':k===i?'on':''}" style="--d:${TSTEP}ms"></i>`).join('');
-}
-let tutT=0,tutSpeed=1,tutRAF=0,tutLast=0,tutIdx=-1;
-function setSpeed(v){ tutSpeed=v; $('x2').hidden=v===1; try{ $('ldA').getAnimations({subtree:true}).forEach(a=>a.playbackRate=v); }catch(e){} }
-function tutLoop(now){
-  if(!tutLast) tutLast=now; tutT+=(now-tutLast)*tutSpeed; tutLast=now;
-  const i=Math.floor(tutT/TSTEP);
-  if(i>=TUT.length){ endTut(); return; }
-  if(i!==tutIdx){ tutIdx=i; showTut(i); requestAnimationFrame(()=>setSpeed(tutSpeed)); }
-  tutRAF=requestAnimationFrame(tutLoop);
-}
-function endTut(){ cancelAnimationFrame(tutRAF); tutRAF=0; setSpeed(1); ldTimers.forEach(clearTimeout); ldTimers=[]; $('ldA').hidden=true; $('ldB').hidden=false; hapt(); setTimeout(()=>$('tel').focus(),350); }
-$('tutSkip').addEventListener('click',endTut);
-// segurar no lado direito da tela acelera a animação (2x), como nos stories
-{ const ld=$('ldA').parentElement, fast=e=>{ if($('ldA').hidden||!tutRAF||e.target.closest('button')) return; if(e.clientX>innerWidth*0.55){ setSpeed(2); } }, slow=()=>{ if(tutSpeed!==1) setSpeed(1); };
-  ld.addEventListener('pointerdown',fast); ['pointerup','pointercancel','pointerleave'].forEach(t=>ld.addEventListener(t,slow)); ld.addEventListener('contextmenu',e=>{ if(!$('ldA').hidden) e.preventDefault(); }); }
 function startLoading(){
-  arLoad();
-  $('ldA').hidden=false; $('ldB').hidden=true; $('ldC').hidden=true; $('fNome').hidden=true; $('fTel').hidden=false; $('err').textContent='';
-  cancelAnimationFrame(tutRAF); tutT=0; tutLast=0; tutIdx=-1; setSpeed(1); tutRAF=requestAnimationFrame(tutLoop);
+  const m=recomenda(), area=st.w*st.h, cols=Math.round(st.w*1000/m.p), rows=Math.round(st.h*1000/m.p);
+  const L=[['Medida',fmtM(st.w)+' × '+fmtM(st.h)+' m'],['Área',fmt(area)+' m²'],['Diagonal',Math.round(Math.hypot(st.w,st.h)/0.0254)+' polegadas']];
+  if(uso().mod) L.push(['Gabinetes',gabTxt()[0]+(quebrada()?' (50×100)':'')]);
+  if(uso().id==='res_out'||fixoParede()) L.push(['Placas',placasTxt()]);
+  L.push(['Distância',st.d+' m'],['Modelo',m.n+' '+m.t],['Resolução',cols+' × '+rows+' px']);
+  $('ldA').hidden=false; $('ldB').hidden=true; $('fNome').hidden=true; $('fTel').hidden=false; $('err').textContent='';
+  $('ldl').innerHTML=L.map(([a,b])=>`<li>${esc(a)}<b>${esc(b)}</b></li>`).join('');
+  const lis=[...$('ldl').children], step=420;
+  lis.forEach((li,i)=>ldTimers.push(setTimeout(()=>li.classList.add('in'),300+i*step)));
+  ldTimers.push(setTimeout(()=>{ $('ldA').hidden=true; $('ldB').hidden=false; fireworks(); hapt(); setTimeout(()=>$('tel').focus(),350); },300+lis.length*step+700));
 }
 function fireworks(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -1097,7 +1044,7 @@ document.querySelector('.hb1').addEventListener('click',()=>px('ViewContent',{co
 $('necs').innerHTML=NECS.map(x=>`<button class="opt" data-n="${x.id}"><span><b>${x.t}</b><small>${x.s}</small></span></button>`).join('');
 $('necs').addEventListener('click',e=>{ const b=e.target.closest('.opt'); if(!b) return; st.nec=b.dataset.n; document.querySelectorAll('#necs .opt').forEach(o=>o.classList.toggle('sel',o===b)); go(6); });
 const WA_SVG='<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>';
-function renderCTA(grupo){
+function renderCTA0(grupo){
   const nec=NECS.find(x=>x.id===st.nec)||NECS[3];
   if(nec.quente&&!grupo){
     $('cta').innerHTML=`<a class="btn wa" href="${esc(st.waLink)}" target="_blank" rel="noopener">${WA_SVG}Fazer orçamento detalhado com o Kauan</a>`;
@@ -1105,45 +1052,203 @@ function renderCTA(grupo){
     $('cta').innerHTML=`<p class="ctq">${nec.quente?'Sem problemas! ':''}Entre no nosso grupo de clientes no WhatsApp e não perca novidades e promoções.</p><a class="btn wa" href="${esc(GRUPO)}" target="_blank" rel="noopener">${WA_SVG}Entrar no grupo</a>`;
   }
 }
-function enviarLeadAR(){
-  const dados={nome:st.nome, whatsapp:st.tel, necessidade:'', finalidade:'Visualização em AR', projeto:'Painel no seu espaço (AR)',
-    medida:fmtM(st.w)+' x '+fmtM(st.h)+' m', area:fmt(st.w*st.h), distancia:'', modelo:'P3.91 Rental Outdoor',
-    resolucao:(Math.round(st.w/0.5)*128)+' x '+(Math.round(st.h/0.5)*128)+' px', valorMin:'', valorMax:'', origem:origem()};
-  px('Lead',{content_name:dados.finalidade});
-  if(!CFG.SHEET_URL) return;
-  try{ fetch(CFG.SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(dados),keepalive:true}); }catch(e){}
-}
-/* ---- visualização em AR (model-viewer) ---- */
-const mv=$('mv'), sid=()=>(String(st.w)+'x'+String(st.h)).replace(/\./g,'-');
-function arLoad(){ const base='modelos/painel-'+sid(), src=base+'.glb'; if(!mv.src||!mv.src.endsWith(src)) mv.src=src; mv.iosSrc=base+'.usdz'; }
-function openAR(){
-  arLoad();
-  try{ localStorage.setItem('bslAR',JSON.stringify({w:st.w,h:st.h,nome:st.nome,t:Date.now()})); }catch(e){}
-  if(mv.canActivateAR){ px('ViewContent',{content_name:'ar'}); mv.activateAR(); }
-  else { $('rdS').textContent='Para ver o painel no seu espaço, abra esta página no celular.'; }
-}
-mv.addEventListener('ar-status',e=>{ if(e.detail.status==='failed') $('rdS').textContent='Não conseguimos abrir a câmera neste celular. Atualize o Chrome e o app Google e toque de novo.'; });
-// voltou do visualizador do Google sem abrir: retoma na tela de pronto em vez de recomeçar
-if(location.hash.includes('model-viewer-no-ar-fallback')){ try{ const d=JSON.parse(localStorage.getItem('bslAR')||'null'); if(d&&Date.now()-(d.t||0)<3600e3){ st.w=d.w; st.h=d.h; st.nome=d.nome||''; go(6); ldTimers.forEach(clearTimeout); ldTimers=[]; cancelAnimationFrame(tutRAF); tutRAF=0; $('ldA').hidden=true; $('ldB').hidden=true; $('ldC').hidden=false; $('rdT').textContent=(st.nome?st.nome+', ':'')+'sua visualização está pronta!'; $('rdS').textContent='O app do Google não abriu a câmera. Toque de novo para tentar pelo navegador, ou atualize o app Google.'; arLoad(); } }catch(e){} try{ history.replaceState(null,'',location.pathname); }catch(e){} }
-$('openAR').addEventListener('click',openAR);
-const IAB=/iPhone|iPad|iPod/.test(navigator.userAgent)&&/Instagram|FBAN|FBAV|FBIOS|FB_IAB|Barcelona|musical_ly|BytedanceWebview|TikTok|LinkedInApp|Snapchat|Pinterest|MicroMessenger|Line\//.test(navigator.userAgent);
-function safariURL(){ const p=new URLSearchParams(location.search); p.delete('forcar'); p.set('ar',sid()); if(st.nome)p.set('n',st.nome); return location.origin+location.pathname+'?'+p.toString(); }
-function readyScreen(){
-  if(!IAB) return;
-  const u=safariURL(); try{ history.replaceState(null,'',u); }catch(e){}
-  $('openAR').hidden=true; $('iab').hidden=false; $('iabHow').hidden=true;
-  $('rdT').textContent='Abrindo no Safari…'; $('rdS').textContent='A câmera 3D abre pelo Safari.';
-  try{ location.href='x-safari-'+u; }catch(e){}
-  setTimeout(()=>{ if(document.visibilityState==='visible'){ $('rdT').textContent=(st.nome?st.nome+', f':'F')+'alta 1 passo!'; $('rdS').textContent='Para ver o painel no seu espaço, a página precisa abrir no Safari.'; $('iabHow').hidden=false; } },1500);
-}
-$('copyLink').addEventListener('click',async e=>{ const b=e.currentTarget; try{ await navigator.clipboard.writeText(safariURL()); b.textContent='Link copiado! Cole no Safari.'; }catch(err){ b.textContent=safariURL(); } });
-// chegou no Safari vindo do Instagram: medida e nome no link, vai direto para a tela de pronto
-{ const p=new URLSearchParams(location.search), a=p.get('ar');
-  if(a&&/^[0-9-]+x[0-9-]+$/.test(a)&&!IAB){ const [w,h]=a.split('x').map(v=>+v.replace('-','.'));
-    if(w>0&&h>0){ st.w=w; st.h=h; st.nome=(p.get('n')||'').slice(0,40); go(6); ldTimers.forEach(clearTimeout); ldTimers=[]; cancelAnimationFrame(tutRAF); tutRAF=0;
-      $('ldA').hidden=true; $('ldB').hidden=true; $('ldC').hidden=false; $('rdT').textContent=(st.nome?st.nome+', ':'')+'sua visualização está pronta!'; arLoad(); } } }
 $('kauan').href='https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent('Olá, Kauan! Vim pelo site e gostaria de um orçamento.');
 $('redo').addEventListener('click',()=>{st.uso=null;st.cen=null;document.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));go(1);});
+const PHONE=(inner,extra='')=>`<g ${extra}><rect x="78" y="10" width="84" height="156" rx="15" fill="#17171a" stroke="#ececef" stroke-width="3"/><rect x="85" y="22" width="70" height="128" rx="6" fill="#0d0d0f"/><rect x="108" y="14" width="24" height="4" rx="2" fill="#2a2a2f"/><g>${inner}</g></g>`;
+const FLOOR=`<path d="M85 150 L100 104 H140 L155 150Z" fill="#141417"/><path d="M92 128H148M96 116H144M110 104L104 150M130 104L136 150M120 104V150" stroke="#2a2a2f" stroke-width="1"/>`;
+const PANEL=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#000" stroke="#e3262d" stroke-width="1.5"/><rect x="${x+w*0.12}" y="${y+h*0.25}" width="${h*0.5}" height="${h*0.5}" fill="#e3262d" transform="rotate(-12 ${x+w*0.12+h*0.25} ${y+h*0.5})"/><rect x="${x+w*0.45}" y="${y+h*0.32}" width="${w*0.42}" height="${h*0.14}" fill="#ececef"/><rect x="${x+w*0.45}" y="${y+h*0.56}" width="${w*0.3}" height="${h*0.08}" fill="#ffb3b5"/>`;
+const FINGER=(x,y,cls='')=>`<g transform="translate(${x} ${y})"><g class="${cls}"><path d="M-9 0a9 9 0 0 1 18 0v44c10-2 22 2 24 12l2 42h-58l-4-34c-1-8 6-12 12-8l6 6z" fill="#e8b493" stroke="#0a0a0b" stroke-width="2"/><path d="M-5 3a5 5 0 0 1 10 0v6h-10z" fill="#f5d5c0"/></g></g>`;
+const TIP=(x,y)=>`<circle cx="${x}" cy="${y}" r="9" fill="none" stroke="#fff" stroke-width="2" class="a-press"/>`;
+/* ===================== visualização no seu espaço em 3D (AR) ===================== */
+const AR_BASE='/ar/v2/';
+const UA=navigator.userAgent;
+const IS_IOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const IS_AND=/Android/i.test(UA);
+const IAB=/Instagram|FBAN|FBAV|FBIOS|FB_IAB|FB4A|Barcelona|musical_ly|BytedanceWebview|TikTok|LinkedInApp|Snapchat|Pinterest|MicroMessenger|Line\/|; wv\)/.test(UA);
+function arMode(){ // ql = AR do iPhone (Safari) · ios-hand = iPhone fora do Safari · sv = Android (visualizador AR do Google) · old · desk
+  if(IS_IOS){ const v=+((UA.match(/OS (\d+)_/)||[])[1]||99); if(v<13) return 'old';
+    let ql=false; try{ ql=document.createElement('a').relList.supports('ar'); }catch(e){}
+    return (ql&&!IAB)?'ql':'ios-hand'; }
+  if(IS_AND){ const v=+((UA.match(/Android (\d+)/)||[])[1]||99), mem=navigator.deviceMemory, cpu=navigator.hardwareConcurrency;
+    if(v<8||(mem&&mem<2)||(cpu&&cpu<4)) return 'old';
+    return 'sv'; }
+  return 'desk';
+}
+// medida que existe em 3D (placas de 50 cm; deitadas quando a altura quebra em meio metro; até 18 m²)
+function arSize(w,h){
+  let a=Math.max(1,Math.round(w*2)/2), b=Math.max(1,Math.round(h*2)/2);
+  if(a%1&&b%1){ const c=[[a-0.5,b],[a+0.5,b],[a,b-0.5],[a,b+0.5]].filter(([x,y])=>x>=1&&y>=1&&x<=8&&y<=4&&x*y<=18);
+    c.sort((p,q)=>Math.abs(p[0]*p[1]-w*h)-Math.abs(q[0]*q[1]-w*h)); if(!c.length) return null; [a,b]=c[0]; }
+  if(a>8||b>4||a*b>18) return null;
+  return {w:a,h:b,id:(String(a)+'x'+String(b)).replace(/\./g,'-'),exato:Math.abs(a-w)<1e-6&&Math.abs(b-h)<1e-6};
+}
+const MODE=arMode();
+let xp=false, arCur=null;
+const ARR='<span class="arr" aria-hidden="true">→</span>';
+const medTxt=s=>fmtM(s.w)+' × '+fmtM(s.h)+' m';
+function arBtn(s){ return `<button type="button" class="btn hb1 arb" id="arBtn"><span>${xp?'Ver '+esc(medTxt(s))+' no seu espaço':'Visualizar no seu espaço em 3D'}</span>${ARR}</button>`; }
+function renderCTA(grupo){
+  const s=arSize(st.w,st.h), pode=s&&MODE!=='old'&&MODE!=='desk';
+  if(xp){ $('rtitle').textContent='Gostou dessa medida? Tente outras.'; syncX(); }
+  if(!pode){
+    renderCTA0(grupo);
+    const nota=MODE==='old'?'A visualização em 3D não funciona neste celular, mas o Kauan te mostra tudo pelo WhatsApp.':MODE==='desk'?'Abra este site no celular para ver o painel no seu espaço em 3D.':'';
+    if(nota) $('cta').insertAdjacentHTML('beforeend',`<p class="arnote">${nota}</p>`);
+    return;
+  }
+  if(xp){ renderCTA0(grupo); $('cta').insertAdjacentHTML('afterbegin',arBtn(s)); }
+  else $('cta').innerHTML=arBtn(s)+(s.exato?'':`<p class="arnote">Na visualização o painel aparece com ${esc(medTxt(s))}, a medida mais próxima em placas de 50 cm.</p>`);
+  $('arBtn').addEventListener('click',clicou3D);
+}
+function clicou3D(){
+  if(MODE==='ios-hand') return handoffIOS();
+  openOverlay();
+}
+/* ---- tela de carregamento com instruções ---- */
+const TUT=[
+  ['Aponte o celular para o chão e mexa devagar até o painel aparecer.',
+   `<ellipse cx="120" cy="170" rx="96" ry="14" fill="#141417"/><ellipse cx="120" cy="170" rx="40" ry="7" fill="none" stroke="#e3262d" stroke-width="2" class="a-ping"/>`+PHONE(FLOOR+`<circle cx="120" cy="128" r="6" fill="none" stroke="#e3262d" stroke-width="2" class="a-ping"/>`,'class="a-sway"')],
+  ['Para mover, toque no painel, segure e arraste.',
+   PHONE(FLOOR+`<g class="a-drag">${PANEL(100,74,40,24)}${TIP(120,86)}</g>`)+`<g class="a-drag">${FINGER(120,88)}</g>`],
+  ['Para girar, coloque dois dedos na tela e gire.',
+   PHONE(FLOOR+`<g class="a-pan">${PANEL(98,72,44,26)}</g><g class="a-rot"><circle cx="106" cy="104" r="8" fill="none" stroke="#fff" stroke-width="2"/><circle cx="134" cy="104" r="8" fill="none" stroke="#fff" stroke-width="2"/><path d="M106 116a20 20 0 0 0 28 0" fill="none" stroke="#ffd23f" stroke-width="2" marker-end="url(#ah)"/></g>`)+`<defs><marker id="ah" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0 0L6 3L0 6z" fill="#ffd23f"/></marker></defs>`],
+  ['O painel aparece no tamanho real. Chegue perto para ver os LEDs.',
+   `<defs><pattern id="led" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#050505"/><circle cx="2" cy="2" r="1.2" fill="#e3262d"/></pattern><clipPath id="scr"><rect x="85" y="22" width="70" height="128" rx="6"/></clipPath></defs>`+PHONE(`<g clip-path="url(#scr)"><g class="a-zoom"><rect x="96" y="66" width="48" height="28" fill="url(#led)" stroke="#e3262d" stroke-width="1"/></g></g>`,'class="a-walk"')],
+  [IS_AND?'Para sair, toque na seta no canto de cima da tela.':'Para sair, toque no X no canto da tela.',
+   PHONE(FLOOR+PANEL(100,70,40,24)+`<circle cx="98" cy="36" r="8" fill="#2a2a2f"/><path d="M94.5 32.5l7 7M101.5 32.5l-7 7" stroke="#fff" stroke-width="2"/><circle cx="98" cy="36" r="11" fill="none" stroke="#fff" stroke-width="2" class="a-ping"/>`)+`<g class="a-tap">${FINGER(98,40)}</g>`]
+];
+const TSTEP=4200;
+let tutT=0,tutSpeed=1,tutRAF=0,tutLast=0,tutIdx=-1;
+function showTut(i){
+  const [t,svg]=TUT[i]; $('tutS').innerHTML=svg; $('tutT').textContent=t; $('tutN').textContent='Veja como usar · '+(i+1)+' de '+TUT.length;
+  $('tutD').innerHTML=TUT.map((_,k)=>`<i class="${k<i?'done':k===i?'on':''}" style="--d:${TSTEP}ms"></i>`).join('');
+}
+function setSpeed(v){ tutSpeed=v; $('x2').hidden=v===1; try{ $('arA').getAnimations({subtree:true}).forEach(a=>a.playbackRate=v); }catch(e){} }
+function tutLoop(now){
+  if(!tutLast) tutLast=now; tutT+=(now-tutLast)*tutSpeed; tutLast=now;
+  const i=Math.floor(tutT/TSTEP)%TUT.length;
+  if(i!==tutIdx){ tutIdx=i; showTut(i); requestAnimationFrame(()=>setSpeed(tutSpeed)); }
+  tutRAF=requestAnimationFrame(tutLoop);
+}
+function startTut(){ cancelAnimationFrame(tutRAF); tutT=0; tutLast=0; tutIdx=-1; setSpeed(1); tutRAF=requestAnimationFrame(tutLoop); }
+function stopTut(){ cancelAnimationFrame(tutRAF); tutRAF=0; setSpeed(1); }
+// segurar no lado direito da tela acelera a animação (2x), como nos stories
+{ const ov=$('arv'), fast=e=>{ if($('arA').hidden||!tutRAF||e.target.closest('button')) return; if(e.clientX>innerWidth*0.55) setSpeed(2); }, slow=()=>{ if(tutSpeed!==1) setSpeed(1); };
+  ov.addEventListener('pointerdown',fast); ['pointerup','pointercancel','pointerleave'].forEach(t=>ov.addEventListener(t,slow)); ov.addEventListener('contextmenu',e=>{ if(!$('arA').hidden) e.preventDefault(); }); }
+let ldTok=0;
+function openOverlay(){
+  arCur=arSize(st.w,st.h); if(!arCur) return;
+  const tok=++ldTok;
+  $('arv').hidden=false; $('arA').hidden=false; $('arB').hidden=true; $('arMsg').hidden=true;
+  $('arSpin').hidden=false; $('arT').textContent='Carregando visualização'; $('arGo').disabled=true; $('arGoT').textContent='Carregando…';
+  document.documentElement.style.overflow='hidden'; startTut();
+  const t0=performance.now(), min=new Promise(r=>setTimeout(r,2200));
+  const load=MODE==='ql'?fetch(AR_BASE+'i/'+arCur.id+'.usdz',{cache:'force-cache'}).then(r=>r.blob()).catch(()=>{}):Promise.resolve();
+  Promise.race([Promise.all([min,load]),new Promise(r=>setTimeout(r,20000))]).then(()=>{ if(tok!==ldTok||$('arv').hidden) return;
+    $('arSpin').hidden=true; $('arT').textContent=(st.nome?st.nome+', s':'S')+'ua visualização está pronta!';
+    $('arGo').disabled=false; $('arGoT').textContent='Ver '+medTxt(arCur)+' no meu espaço'; hapt(); });
+}
+function closeOverlay(){ ldTok++; stopTut(); $('arv').hidden=true; document.documentElement.style.overflow=''; }
+$('arX').addEventListener('click',closeOverlay);
+/* ---- abrir a câmera ---- */
+function intentURL(s){
+  const file=location.origin+AR_BASE+'a/'+s.id+'.gltf';
+  const q='file='+encodeURIComponent(file)+'&mode=ar_preferred&resizable=false&disable_occlusion=true&title='+encodeURIComponent('Painel de LED '+medTxt(s)+' · BSL Light')+(st.waLink?'&link='+encodeURIComponent(st.waLink):'');
+  return 'intent://arvr.google.com/scene-viewer/1.0?'+q+'#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(stateURL('svf'))+';end;';
+}
+function openAR(){
+  const s=arCur; if(!s) return;
+  px('ViewContent',{content_name:'ar '+s.id});
+  if(MODE==='ql'){
+    const a=document.createElement('a'); a.rel='ar'; a.style.display='none';
+    a.href=AR_BASE+'i/'+s.id+'.usdz#allowsContentScaling=0&callToAction='+encodeURIComponent('Falar com o Kauan')+'&checkoutTitle='+encodeURIComponent('Painel de LED '+medTxt(s))+'&checkoutSubtitle='+encodeURIComponent('BSL Light · orçamento pelo WhatsApp');
+    a.appendChild(document.createElement('img')); document.body.appendChild(a);
+    a.addEventListener('message',e=>{ if(e.data==='_apple_ar_quicklook_button_tapped'&&st.waLink){ px('Contact',{content_name:'ar'}); location.href=st.waLink; } },false);
+    a.click(); setTimeout(voltouAR,1000); return;
+  }
+  if(MODE==='sv'){
+    let saiu=false; const vh=()=>{ if(document.visibilityState==='hidden'){ saiu=true; voltouAR(); } };
+    document.addEventListener('visibilitychange',vh);
+    location.href=intentURL(s);
+    setTimeout(()=>{ document.removeEventListener('visibilitychange',vh); if(saiu||document.visibilityState!=='visible') return;
+      if(IAB) howAndroid(); else { $('arMsg').hidden=false; $('arMsg').textContent='Não abriu? Atualize o app Google e o Chrome pela Play Store e toque de novo.'; } },2600);
+  }
+}
+$('arGo').addEventListener('click',openAR);
+// voltou da câmera: a tela do orçamento vira "tente outras medidas"
+function voltouAR(){ closeOverlay(); enterExplore(); }
+/* ---- tente outras medidas ---- */
+function enterExplore(){
+  if(xp) return; xp=true; $('s6').classList.add('xp');
+  if(!$('xsz')){
+    const f=(k,t,max)=>`<div class="field"><label for="x${k}">${t} <output id="x${k}o"></output></label><div class="row"><button type="button" class="pm" data-x="${k}" data-d="-1" aria-label="Diminuir ${t.toLowerCase()}">−</button><span class="dw"><input type="range" id="x${k}" min="2" max="${max}" step="1"></span><button type="button" class="pm" data-x="${k}" data-d="1" aria-label="Aumentar ${t.toLowerCase()}">+</button></div></div>`;
+    document.querySelector('#s6 .cost').insertAdjacentHTML('beforebegin',`<div class="xsz" id="xsz">${f('w','Largura',16)}${f('h','Altura',8)}<p class="xh">De 50 em 50 cm, até 18 m² de painel.</p></div>`);
+    $('xw').addEventListener('input',e=>setX(+e.target.value/2,st.h,'w'));
+    $('xh').addEventListener('input',e=>setX(st.w,+e.target.value/2,'h'));
+    document.querySelectorAll('#xsz .pm').forEach(b=>b.addEventListener('click',()=>{ const k=b.dataset.x, d=+b.dataset.d/2; if(k==='w') setX(st.w+d,st.h,'w'); else setX(st.w,st.h+d,'h'); }));
+  }
+  const s=arSize(st.w,st.h)||{w:4,h:2}; st.w=s.w; st.h=s.h;
+  resultado();
+}
+function setX(w,h,k){
+  w=Math.min(8,Math.max(1,Math.round(w*2)/2)); h=Math.min(4,Math.max(1,Math.round(h*2)/2));
+  if(w%1&&h%1){ if(k==='w') h=(h+0.5<=4&&w*(h+0.5)<=18)?h+0.5:h-0.5; else w=(w+0.5<=8&&(w+0.5)*h<=18)?w+0.5:w-0.5; }
+  if(w*h>18){ if(k==='w'){ h=Math.floor(18/w*2)/2; if(w%1&&h%1) h-=0.5; } else { w=Math.floor(18/h*2)/2; if(w%1&&h%1) w-=0.5; } }
+  if(w===st.w&&h===st.h){ syncX(); return; }
+  st.w=w; st.h=h; hapt(); resultado();
+}
+function syncX(){
+  if(!$('xw')) return;
+  for(const [k,v,mx] of [['w',st.w,16],['h',st.h,8]]){ const i=$('x'+k); i.value=v*2; i.style.setProperty('--p',((v*2-2)/(mx-2)*100)+'%'); $('x'+k+'o').textContent=fmtM(v)+' m'; }
+}
+/* ---- iPhone fora do Safari (Instagram, Facebook…): abre no Safari ---- */
+function stateURL(flag){
+  const p=new URLSearchParams(location.search); p.delete('v3d'); p.delete('svf');
+  p.set('v3d',JSON.stringify({u:st.uso,c:st.cen,w:st.w,h:st.h,d:st.d,n:st.nec||'',si:st.si,nm:(st.nome||'').slice(0,30),x:xp?1:0}));
+  if(flag) p.set(flag,'1');
+  return location.origin+location.pathname+'?'+p.toString();
+}
+const DOTS_H='<circle cx="262" cy="30" r="15" fill="#e3262d"/><circle cx="254" cy="30" r="2.6" fill="#fff"/><circle cx="262" cy="30" r="2.6" fill="#fff"/><circle cx="270" cy="30" r="2.6" fill="#fff"/>';
+const DOTS_V='<circle cx="262" cy="30" r="15" fill="#e3262d"/><circle cx="262" cy="22" r="2.6" fill="#fff"/><circle cx="262" cy="30" r="2.6" fill="#fff"/><circle cx="262" cy="38" r="2.6" fill="#fff"/>';
+function showB(t,s){ $('arv').hidden=false; $('arA').hidden=true; $('arB').hidden=false; $('arBT').textContent=t; $('arBS').textContent=s; $('arHow').hidden=true; $('arBSpin').hidden=false; $('arBBtns').innerHTML=''; document.documentElement.style.overflow='hidden'; stopTut(); }
+function howIOS(){
+  $('arDots').innerHTML=DOTS_H; $('arMenu').textContent='Abrir no Safari'; $('arHost').textContent=location.host;
+  $('arSteps').innerHTML='<li>Toque nos <b>⋯</b> no canto de cima da tela.</li><li>Escolha <b>Abrir no navegador externo</b> (ou <b>Abrir no Safari</b>).</li><li>No Safari, toque em <b>Ver o painel no meu espaço</b>.</li>';
+}
+function handoffIOS(){
+  const u=stateURL(); howIOS();
+  showB('Abrindo no Safari…','A visualização em 3D abre pelo Safari.');
+  try{ location.href='x-safari-'+u; }catch(e){}
+  setTimeout(()=>{ if(document.visibilityState!=='visible'||$('arv').hidden) return;
+    $('arBSpin').hidden=true; $('arBT').textContent=(st.nome?st.nome+', f':'F')+'alta 1 passo!'; $('arBS').textContent='Para ver o painel no seu espaço, esta página precisa abrir no Safari.'; $('arHow').hidden=false; },1500);
+}
+function howAndroid(){
+  const u=stateURL(), chrome='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';
+  showB((st.nome?st.nome+', f':'F')+'alta 1 passo!','Para ver o painel no seu espaço, esta página precisa abrir no Chrome.');
+  $('arBSpin').hidden=true;
+  $('arBBtns').innerHTML=`<a class="btn hb1 rdb" href="${esc(chrome)}"><span>Abrir no Chrome</span>${ARR}</a>`;
+  $('arDots').innerHTML=DOTS_V; $('arMenu').textContent='Abrir no Chrome'; $('arHost').textContent=location.host;
+  $('arSteps').innerHTML='<li>Se o botão não funcionar, toque nos <b>⋮</b> no canto de cima.</li><li>Escolha <b>Abrir no Chrome</b> (ou <b>Abrir no navegador</b>).</li><li>No Chrome, toque em <b>Ver o painel no meu espaço</b>.</li>';
+  $('arHow').hidden=false;
+}
+function showFail(){
+  showB('Este celular não abriu a visualização 3D','Atualize o app Google pela Play Store e tente de novo, ou fale direto com o Kauan.');
+  $('arBSpin').hidden=true;
+  $('arBBtns').innerHTML=(st.waLink?`<a class="btn wa" href="${esc(st.waLink)}" target="_blank" rel="noopener">${WA_SVG}Falar com o Kauan no WhatsApp</a>`:'')+'<button type="button" class="btn link" id="arBack">Voltar</button>';
+  $('arBack').addEventListener('click',closeOverlay);
+}
+$('copyLink').addEventListener('click',async e=>{ const b=e.currentTarget, u=stateURL(); try{ await navigator.clipboard.writeText(u); b.textContent='Link copiado! Cole no navegador.'; }catch(err){ b.textContent=u; } });
+$('redo').addEventListener('click',()=>{ xp=false; $('s6').classList.remove('xp'); const x=$('xsz'); if(x) x.remove(); });
+// chegou no Safari/Chrome vindo do Instagram (ou voltou do visualizador do Google sem abrir): retoma o orçamento
+{ const p=new URLSearchParams(location.search), raw=p.get('v3d');
+  if(raw){ const fail=p.has('svf'); p.delete('v3d'); p.delete('svf');
+    try{ history.replaceState(null,'',location.pathname+(p.toString()?'?'+p.toString():'')); }catch(e){}
+    try{ const o=JSON.parse(raw);
+      if(o&&+o.w>0&&+o.h>0&&USOS.some(u=>u.id===o.u)){
+        st.uso=o.u; st.cen=o.c; st.w=+o.w; st.h=+o.h; if(+o.d) st.d=+o.d; st.nec=o.n||undefined; if(o.si!=null) st.si=o.si; st.nome=String(o.nm||'').slice(0,30);
+        resultado(); go(7); if(o.x) enterExplore();
+        if(fail) showFail(); else if(MODE==='ql'||MODE==='sv') openOverlay();
+      } }catch(e){ console.error(e); } } }
 }
 </script>
 </body>

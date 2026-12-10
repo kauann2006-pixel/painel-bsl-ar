@@ -1,6 +1,8 @@
 {
   "headers": [
-    { "source": "/modelos/(.*)\\.usdz", "headers": [{ "key": "Content-Type", "value": "model/vnd.usdz+zip" }] },
-    { "source": "/modelos/(.*)\\.glb", "headers": [{ "key": "Content-Type", "value": "model/gltf-binary" }] }
+    { "source": "/ar/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }, { "key": "Access-Control-Allow-Origin", "value": "*" }] },
+    { "source": "/ar/(.*)\\.usdz", "headers": [{ "key": "Content-Type", "value": "model/vnd.usdz+zip" }] },
+    { "source": "/ar/(.*)\\.gltf", "headers": [{ "key": "Content-Type", "value": "model/gltf+json" }] },
+    { "source": "/ar/(.*)\\.bin", "headers": [{ "key": "Content-Type", "value": "application/octet-stream" }] }
   ]
 }
