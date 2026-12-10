@@ -1084,24 +1084,40 @@ function arMode(){ // ql = AR do iPhone (Safari) · ios-hand = iPhone fora do Sa
 // interno (modelos Indoor): gabinete magnético 96×96, até 10 × 5 placas
 // parede: nos ambientes de parede o painel abre preso na parede
 const MG=0.96, GRANDES=['8x3','8x4','9x3','10x5'];
-const ehMag=()=>{ try{ return /indoor/i.test(recomenda().t); }catch(e){ return false; } };
 const ehParede=()=>{ try{ const c=cen(); return (c.k==='wall'&&c.id!=='piscina')||c.id==='suspenso'; }catch(e){ return false; } }; // piscina: no chão; suspenso (igreja): na parede do altar
 const ehTotem=()=>{ try{ return cen().k==='totem'; }catch(e){ return false; } };
 let comPoste=true;
+// família do gabinete no 3D: m = magnético 96×96 (Indoor), r = rental 50×100 (residencial externo), f = fixo outdoor 1×1 (publicidade e vitrine)
+const fam=()=>{ try{ if(/indoor/i.test(recomenda().t)) return 'm'; return uso().id==='res_out'?'r':'f'; }catch(e){ return 'f'; } };
+const LIM={f:{w:8,h:4,a:21},r:{w:6,h:3,a:15}};
+const PC={5:'5',3.91:'39',2.976:'29',4:'4',3.076:'30',2.5:'25',1.86:'18'};
+function pitchCode(F){ let p='39'; try{ p=PC[recomenda().p]||'39'; }catch(e){}
+  if(F==='m') return ['4','30','25','18'].includes(p)?p:'25';
+  if(F==='r') return p==='29'?'29':'39';
+  return ['5','39','29'].includes(p)?p:'5'; }
 function arSize(w,h){
-  const wall=ehParede(), totem=!wall&&ehTotem()&&!ehMag(), suf=wall?'-p':(totem&&comPoste?'-t':'');
-  if(ehMag()){ const c=Math.round(w/MG), r=Math.round(h/MG); if(c<1||r<1||c>10||r>5) return null;
-    return {w:+(c*MG).toFixed(2),h:+(r*MG).toFixed(2),c,r,mag:true,wall,id:'m'+c+'x'+r+suf,exato:Math.abs(c*MG-w)<0.011&&Math.abs(r*MG-h)<0.011}; }
+  const F=fam(), pc=pitchCode(F), wall=ehParede(), totem=!wall&&ehTotem()&&F==='f'&&pc!=='29';
+  let suf=wall?'-p':(totem&&comPoste?'-t':'');
+  if(F==='f'&&pc==='29') suf='';            // vitrine P2.9: no chão
+  if(F==='m') suf='-p';                     // indoor: sempre na parede
+  if(F==='r'&&suf==='-t') suf='';
+  if(F==='m'){ const c=Math.round(w/MG), r=Math.round(h/MG); if(c<1||r<1||c>10||r>5) return null;
+    return {w:+(c*MG).toFixed(2),h:+(r*MG).toFixed(2),c,r,mag:true,wall:true,id:'m'+c+'x'+r+'_'+pc+suf,exato:Math.abs(c*MG-w)<0.011&&Math.abs(r*MG-h)<0.011}; }
+  const L=LIM[F], dim=(x,y)=>(String(x)+'x'+String(y)).replace(/\./g,'-'), pre=F==='f'?'f':'';
   let a=Math.max(1,Math.round(w*2)/2), b=Math.max(1,Math.round(h*2)/2);
-  const dim=(x,y)=>(String(x)+'x'+String(y)).replace(/\./g,'-');
-  if(!(a*b<=21&&a<=8&&b<=4)&&GRANDES.includes(dim(a,b))) return {w:a,h:b,wall,totem,id:dim(a,b)+suf,exato:Math.abs(a-w)<1e-6&&Math.abs(b-h)<1e-6};
-  if(a%1&&b%1){ const c=[[a-0.5,b],[a+0.5,b],[a,b-0.5],[a,b+0.5]].filter(([x,y])=>x>=1&&y>=1&&x<=8&&y<=4&&x*y<=21);
-    c.sort((p,q)=>Math.abs(p[0]*p[1]-w*h)-Math.abs(q[0]*q[1]-w*h)); if(!c.length) return null; [a,b]=c[0]; }
-  if(a>8||b>4||a*b>21){ // medida grande: usa a maior das prontas que caiba na proporção
-    const g=GRANDES.map(x=>x.split('x').map(Number)).sort((p,q)=>Math.abs(p[0]-w)+Math.abs(p[1]-h)-Math.abs(q[0]-w)-Math.abs(q[1]-h))[0];
-    if(Math.abs(g[0]-w)>1.5||Math.abs(g[1]-h)>1) return null; [a,b]=g; }
-  return {w:a,h:b,wall,totem,id:dim(a,b)+suf,exato:Math.abs(a-w)<1e-6&&Math.abs(b-h)<1e-6};
+  const ok=(x,y)=>x>=1&&y>=1&&x<=L.w&&y<=L.h&&x*y<=L.a&&!((x%1)&&(y%1));
+  const fim=(x,y)=>({w:x,h:y,wall:suf==='-p',totem:!!totem,id:pre+dim(x,y)+'_'+pc+suf,exato:Math.abs(x-w)<1e-6&&Math.abs(y-h)<1e-6});
+  if(F==='f'&&GRANDES.includes(dim(a,b))) return fim(a,b);
+  if(a%1&&b%1){ const c=[[a-0.5,b],[a+0.5,b],[a,b-0.5],[a,b+0.5]].filter(([x,y])=>ok(x,y));
+    c.sort((p,q)=>Math.abs(p[0]*p[1]-w*h)-Math.abs(q[0]*q[1]-w*h)); if(c.length) [a,b]=c[0]; }
+  if(ok(a,b)) return fim(a,b);
+  if(F==='f'){ const g=GRANDES.map(x=>x.split('x').map(Number)).sort((p,q)=>Math.abs(p[0]-w)+Math.abs(p[1]-h)-Math.abs(q[0]-w)-Math.abs(q[1]-h))[0];
+    if(Math.abs(g[0]-w)<=1.5&&Math.abs(g[1]-h)<=1) return fim(g[0],g[1]); }
+  // maior medida que cabe no limite mantendo a proporção
+  let k=Math.min(L.w/a,L.h/b,Math.sqrt(L.a/(a*b))); let x=Math.max(1,Math.floor(a*k*2)/2), y=Math.max(1,Math.floor(b*k*2)/2); if(x%1&&y%1) y=Math.floor(y);
+  return ok(x,y)?fim(x,y):null;
 }
+const ehMag=()=>fam()==='m';
 const MODE=arMode();
 let xp=false, arCur=null;
 const ARR='<span class="arr" aria-hidden="true">→</span>';
@@ -1174,14 +1190,14 @@ function openOverlay(){
     $('arSpin').hidden=true; $('arT').textContent=(st.nome?st.nome+', s':'S')+'ua visualização está pronta!';
     $('arGo').className='btn hb1 rdb lit'; $('arGo').removeAttribute('aria-disabled'); hapt(); };
   tutCb=()=>{ viu=true; marcaViu(); libera(); }; startTut();
-  const load=MODE==='ql'?fetch('/ar/v8/i/'+arCur.id+'.usdz',{cache:'force-cache'}).then(r=>r.blob()).catch(()=>{}):Promise.resolve();
+  const load=MODE==='ql'?fetch('/ar/v9/i/'+arCur.id+'.usdz',{cache:'force-cache'}).then(r=>r.blob()).catch(()=>{}):Promise.resolve();
   Promise.race([load,new Promise(r=>setTimeout(r,20000))]).then(()=>{ carregou=true; libera(); });
 }
 function closeOverlay(){ ldTok++; stopTut(); $('arv').hidden=true; document.documentElement.style.overflow=''; }
 $('arX').addEventListener('click',closeOverlay);
 /* ---- abrir a câmera ---- */
 function intentURL(s){
-  const file=location.origin+'/ar/v7/a/'+s.id+'.gltf';
+  const file=location.origin+'/ar/v9/a/'+s.id+'.gltf';
   const q='file='+encodeURIComponent(file)+'&mode=ar_preferred&resizable=false&disable_occlusion=true'+(s.wall?'&enable_vertical_placement=true':'')+'&title='+encodeURIComponent('Painel de LED '+medTxt(s)+' · BSL Light')+(st.waLink?'&link='+encodeURIComponent(st.waLink):'');
   return 'intent://arvr.google.com/scene-viewer/1.0?'+q+'#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(stateURL('svf'))+';end;';
 }
@@ -1192,7 +1208,7 @@ function openAR(direto){
   if(MODE==='ql'){
     document.querySelectorAll('a[rel=ar]').forEach(x=>x.remove());
     const a=document.createElement('a'); a.rel='ar'; a.style.display='none';
-    a.href='/ar/v8/i/'+s.id+'.usdz#allowsContentScaling=0&callToAction='+encodeURIComponent('Falar com o Kauan')+'&checkoutTitle='+encodeURIComponent('Painel de LED '+medTxt(s))+'&checkoutSubtitle='+encodeURIComponent('BSL Light · orçamento pelo WhatsApp');
+    a.href='/ar/v9/i/'+s.id+'.usdz#allowsContentScaling=0&callToAction='+encodeURIComponent('Falar com o Kauan')+'&checkoutTitle='+encodeURIComponent('Painel de LED '+medTxt(s))+'&checkoutSubtitle='+encodeURIComponent('BSL Light · orçamento pelo WhatsApp');
     a.appendChild(document.createElement('img')); document.body.appendChild(a);
     a.addEventListener('message',e=>{ if(e.data==='_apple_ar_quicklook_button_tapped'&&st.waLink){ px('Contact',{content_name:'ar'}); location.href=st.waLink; } },false);
     window.__ar=a.href; a.click(); setTimeout(voltouAR,1000); return;
@@ -1233,10 +1249,10 @@ function enterExplore(){
 }
 let xMag=null;
 function montaX(){
-  const mag=ehMag(); if($('xsz')&&xMag===mag) return; xMag=mag; if($('xsz')) $('xsz').remove();
-  const [mw,mh]=mag?[10,5]:[16,8], mn=mag?1:2;
+  const mag=ehMag(), fk=fam(); if($('xsz')&&xMag===fk) return; xMag=fk; if($('xsz')) $('xsz').remove();
+  const LL=LIM[fam()]||LIM.f, [mw,mh]=mag?[10,5]:[LL.w*2,LL.h*2], mn=mag?1:2;
   const f=(k,t,max)=>`<div class="field"><label for="x${k}">${t} <output id="x${k}o"></output></label><div class="row"><button type="button" class="pm" data-x="${k}" data-d="-1" aria-label="Diminuir ${t.toLowerCase()}">−</button><span class="dw"><input type="range" id="x${k}" min="${mn}" max="${max}" step="1"></span><button type="button" class="pm" data-x="${k}" data-d="1" aria-label="Aumentar ${t.toLowerCase()}">+</button></div></div>`;
-  document.querySelector('#s6 .cost').insertAdjacentHTML('beforebegin',`<div class="xsz" id="xsz">${f('w','Largura',mw)}${f('h','Altura',mh)}<p class="xh">${mag?'Em placas de 96 × 96 cm, até 10 × 5 placas.':'De 50 em 50 cm, até 21 m² de painel.'}</p></div>`);
+  document.querySelector('#s6 .cost').insertAdjacentHTML('beforebegin',`<div class="xsz" id="xsz">${f('w','Largura',mw)}${f('h','Altura',mh)}<p class="xh">${mag?'Em placas de 96 × 96 cm, até 10 × 5 placas.':'De 50 em 50 cm, até '+LL.a+' m² de painel.'}</p></div>`);
   const passo=mag?MG:0.5;
   $('xw').addEventListener('input',e=>setX(+e.target.value*passo,st.h,'w'));
   $('xh').addEventListener('input',e=>setX(st.w,+e.target.value*passo,'h'));
@@ -1245,17 +1261,18 @@ function montaX(){
 function setX(w,h,k){
   if(ehMag()){ const c=Math.min(10,Math.max(1,Math.round(w/MG))), r=Math.min(5,Math.max(1,Math.round(h/MG))); w=+(c*MG).toFixed(2); h=+(r*MG).toFixed(2); }
   else {
-    w=Math.min(8,Math.max(1,Math.round(w*2)/2)); h=Math.min(4,Math.max(1,Math.round(h*2)/2));
-    if(w%1&&h%1){ if(k==='w') h=(h+0.5<=4&&w*(h+0.5)<=21)?h+0.5:h-0.5; else w=(w+0.5<=8&&(w+0.5)*h<=21)?w+0.5:w-0.5; }
-    if(w*h>21){ if(k==='w'){ h=Math.floor(21/w*2)/2; if(w%1&&h%1) h-=0.5; } else { w=Math.floor(21/h*2)/2; if(w%1&&h%1) w-=0.5; } }
+    const L=LIM[fam()]||LIM.f;
+    w=Math.min(L.w,Math.max(1,Math.round(w*2)/2)); h=Math.min(L.h,Math.max(1,Math.round(h*2)/2));
+    if(w%1&&h%1){ if(k==='w') h=(h+0.5<=L.h&&w*(h+0.5)<=L.a)?h+0.5:h-0.5; else w=(w+0.5<=L.w&&(w+0.5)*h<=L.a)?w+0.5:w-0.5; }
+    if(w*h>L.a){ if(k==='w'){ h=Math.floor(L.a/w*2)/2; if(w%1&&h%1) h-=0.5; } else { w=Math.floor(L.a/h*2)/2; if(w%1&&h%1) w-=0.5; } }
   }
   if(w===st.w&&h===st.h){ syncX(); return; }
   st.w=w; st.h=h; hapt(); resultado();
 }
 function syncX(){
   if(!xp) return; montaX(); if(!$('xw')) return;
-  const mag=xMag, passo=mag?MG:0.5, mn=mag?1:2;
-  for(const [k,v,mx] of [['w',st.w,mag?10:16],['h',st.h,mag?5:8]]){ const i=$('x'+k), n=Math.round(v/passo); i.value=n; i.style.setProperty('--p',((Math.min(n,mx)-mn)/(mx-mn)*100)+'%'); $('x'+k+'o').textContent=fmtM(v)+' m'+(mag?' ('+n+' placa'+(n>1?'s':'')+')':''); }
+  const mag=xMag==='m', passo=mag?MG:0.5, mn=mag?1:2;
+  for(const [k,v,mx] of [['w',st.w,mag?10:(LIM[fam()]||LIM.f).w*2],['h',st.h,mag?5:(LIM[fam()]||LIM.f).h*2]]){ const i=$('x'+k), n=Math.round(v/passo); i.value=n; i.style.setProperty('--p',((Math.min(n,mx)-mn)/(mx-mn)*100)+'%'); $('x'+k+'o').textContent=fmtM(v)+' m'+(mag?' ('+n+' placa'+(n>1?'s':'')+')':''); }
 }
 /* ---- iPhone fora do Safari (Instagram, Facebook…): abre no Safari ---- */
 function stateURL(flag){

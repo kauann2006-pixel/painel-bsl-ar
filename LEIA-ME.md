@@ -8,9 +8,11 @@ Cópia do simulador de orçamento (bsl-light.vercel.app) com uma diferença: na 
 - Depois de ver no espaço, o resultado vira **"Gostou dessa medida? Tente outras."** com régua de largura e altura (de 50 em 50 cm, até 18 m²; largura até 8 m, altura até 4 m).
 
 ## Arquivos 3D
-`ar/v8/i/<id>.usdz` (iPhone) e `ar/v7/a/<id>.gltf` (Android). id: `7x3` = rental 50×100 no chão, `7x3-p` = na parede, `m4x2` = magnético 96×96 indoor (4 × 2 placas), `m4x2-p` = magnético na parede + `base.bin` + texturas (Android). Medida no nome: `4x2`, `3x1-5`, `5-5x2` etc.
-O painel em 3D é sempre o gabinete Rental Outdoor P3.91 de 50×100 cm (deitado quando a altura quebra em meio metro).
-Se gerar os modelos de novo, troque a pasta para `ar/v3/` e ajuste `AR_BASE` no index.html (os arquivos ficam em cache por 1 ano).
+`ar/v9/i/<id>.usdz` (iPhone) e `ar/v9/a/<id>.gltf` (Android). O id diz o gabinete, a medida, a resolução e onde fica:
+- `f7x3_5-p` = fixo outdoor 1×1 (publicidade/vitrine), 7 × 3 m, P5, na parede. Sem sufixo = no chão; `-t` = totem com poste (ilustrativo, a BSL não vende).
+- `4x2_39` = rental 50×100 (residencial externo), P3.9 (ou `_29` = P2.9).
+- `m4x2_18-p` = magnético 96×96 indoor, 4 × 2 placas, P1.8 (ou `_4`, `_30`, `_25`), sempre na parede.
+O site escolhe o arquivo pelo modelo indicado no orçamento. Se gerar os modelos de novo, use uma pasta nova (`ar/v10/`) e ajuste os caminhos no `fonte/index.html` (os arquivos ficam em cache por 1 ano).
 
 ## Configuração
 No topo do index.html: `SHEET_URL` (planilha dos leads) e `PIXEL_ID` (Pixel do Meta), igual ao simulador.
