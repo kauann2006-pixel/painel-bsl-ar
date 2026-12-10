@@ -1178,14 +1178,30 @@ function openAR(direto){
     a.addEventListener('message',e=>{ if(e.data==='_apple_ar_quicklook_button_tapped'&&st.waLink){ px('Contact',{content_name:'ar'}); location.href=st.waLink; } },false);
     window.__ar=a.href; a.click(); setTimeout(voltouAR,1000); return;
   }
-  if(MODE==='sv'){
-    let saiu=false; const vh=()=>{ if(document.visibilityState==='hidden'){ saiu=true; voltouAR(); } };
-    document.addEventListener('visibilitychange',vh);
-    const iu=intentURL(s); window.__ar=iu; location.href=iu;
-    setTimeout(()=>{ document.removeEventListener('visibilitychange',vh); if(saiu||document.visibilityState!=='visible') return;
-      const msg='Não abriu? Atualize o app Google e o Chrome pela Play Store e toque de novo.';
-      if(IAB) howAndroid(); else if($('arv').hidden){ showB('A câmera não abriu',msg); $('arBSpin').hidden=true; $('arBBtns').innerHTML='<button type="button" class="btn link" id="arBack">Voltar</button>'; $('arBack').addEventListener('click',closeOverlay); } else { $('arMsg').hidden=false; $('arMsg').textContent=msg; } },2600);
-  }
+  if(MODE==='sv') abrirAndroid(intentURL(s),'app Google');
+}
+// abre o visualizador do Google; se a página não sair da tela, oferece outro caminho e registra o erro na planilha
+function abrirAndroid(iu,via){
+  let saiu=false; const vh=()=>{ if(document.visibilityState==='hidden'){ saiu=true; document.removeEventListener('visibilitychange',vh); voltouAR(); } };
+  document.addEventListener('visibilitychange',vh); setTimeout(()=>document.removeEventListener('visibilitychange',vh),30000);
+  window.__ar=iu; const a=document.createElement('a'); a.href=iu; a.style.display='none'; document.body.appendChild(a); a.click(); setTimeout(()=>a.remove(),1000);
+  setTimeout(()=>{ if(saiu||document.visibilityState!=='visible') return;
+    logAR('não abriu ('+via+')');
+    if(IAB) return howAndroid();
+    showB('A câmera não abriu','Toque abaixo para tentar de outro jeito. Se não der, atualize o app Google e o Google Play Services para RA pela Play Store.'); $('arBSpin').hidden=true;
+    $('arBBtns').innerHTML=(via==='app Google'?`<button type="button" class="btn hb1 rdb" id="arAlt"><span>Tentar de outro jeito</span>${ARR}</button>`:'')+(st.waLink?`<a class="btn wa" href="${esc(st.waLink)}" target="_blank" rel="noopener">${WA_SVG}Falar com o Kauan no WhatsApp</a>`:'')+'<button type="button" class="btn link" id="arBack">Voltar</button>';
+    if($('arAlt')) $('arAlt').addEventListener('click',()=>{ const s=arCur||arSize(st.w,st.h); abrirAndroid(intentURL(s).replace('package=com.google.android.googlequicksearchbox','package=com.google.ar.core').replace('mode=ar_preferred','mode=ar_only'),'Play Services para RA'); });
+    $('arBack').addEventListener('click',closeOverlay); },3000);
+}
+// registro de erros da visualização 3D (vai para a mesma planilha dos leads, com a finalidade "ERRO 3D")
+async function logAR(etapa){
+  try{ let mod='';
+    try{ const h=await navigator.userAgentData.getHighEntropyValues(['model','platformVersion']); if(h.model) mod=h.model+' Android '+(h.platformVersion||''); }catch(e){}
+    const nav=(UA.match(/SamsungBrowser\/[\d.]+|Instagram [\d.]+|FB_IAB|FBAN|Firefox\/[\d.]+|MiuiBrowser\/[\d.]+|CriOS\/[\d.]+|Chrome\/[\d.]+|Version\/[\d.]+ .*Safari/)||['?'])[0];
+    const dados={nome:st.nome||'',whatsapp:st.tel||'',necessidade:'',finalidade:'ERRO 3D',projeto:etapa+' | '+(mod||(UA.match(/\(([^)]*)\)/)||['',''])[1])+' | '+nav+' | modo '+MODE,
+      medida:fmtM(st.w)+' x '+fmtM(st.h)+' m',area:'',distancia:'',modelo:'',resolucao:'',valorMin:'',valorMax:'',origem:origem()};
+    if(CFG.SHEET_URL) fetch(CFG.SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(dados),keepalive:true}).catch(()=>{});
+  }catch(e){}
 }
 $('arGo').addEventListener('click',()=>openAR());
 // voltou da câmera: a tela do orçamento vira "tente outras medidas"
@@ -1233,9 +1249,11 @@ function handoffIOS(){
   showB('Abrindo no Safari…','A visualização em 3D abre pelo Safari.');
   try{ location.href='x-safari-'+u; }catch(e){}
   setTimeout(()=>{ if(document.visibilityState!=='visible'||$('arv').hidden) return;
+    logAR('iPhone: não abriu o Safari sozinho');
     $('arBSpin').hidden=true; $('arBT').textContent=(st.nome?st.nome+', f':'F')+'alta 1 passo!'; $('arBS').textContent='Para ver o painel no seu espaço, esta página precisa abrir no Safari.'; $('arHow').hidden=false; },1500);
 }
 function howAndroid(){
+  logAR('Instagram/app não deixou abrir');
   const u=stateURL(), chrome='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';
   showB((st.nome?st.nome+', f':'F')+'alta 1 passo!','Para ver o painel no seu espaço, esta página precisa abrir no Chrome.');
   $('arBSpin').hidden=true;
@@ -1245,6 +1263,7 @@ function howAndroid(){
   $('arHow').hidden=false;
 }
 function showFail(){
+  logAR('app Google não abriu (voltou pro site)');
   showB('Este celular não abriu a visualização 3D','Atualize o app Google pela Play Store e tente de novo, ou fale direto com o Kauan.');
   $('arBSpin').hidden=true;
   $('arBBtns').innerHTML=(st.waLink?`<a class="btn wa" href="${esc(st.waLink)}" target="_blank" rel="noopener">${WA_SVG}Falar com o Kauan no WhatsApp</a>`:'')+'<button type="button" class="btn link" id="arBack">Voltar</button>';
