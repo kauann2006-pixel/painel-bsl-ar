@@ -1,0 +1,49 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Teste 3D — Kauan</title>
+<style>
+body{margin:0;background:#0a0a0b;color:#ececef;font:16px/1.4 system-ui,sans-serif;padding:16px}
+h1{font-size:20px;margin:0 0 12px}h2{font-size:14px;color:#9a9aa2;margin:18px 0 8px;font-weight:600}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button,select{font:600 15px system-ui;border-radius:6px;border:0;min-height:48px}
+button{background:#e3262d;color:#fff;padding:8px 10px;text-align:left}
+select{background:#1c1c20;color:#fff;padding:0 10px;width:100%;border:1px solid #333}
+label{font-size:13px;color:#9a9aa2;display:block;margin:6px 0 3px}
+#go{width:100%;margin-top:12px;text-align:center;font-size:17px}#st{font-size:13px;color:#9a9aa2;margin-top:8px;min-height:1.4em}
+</style></head><body>
+<h1>Teste 3D</h1>
+<h2>Atalhos</h2>
+<div class="g" id="atalhos"></div>
+<h2>Montar</h2>
+<label>Gabinete</label><select id="fam"><option value="f">Fixo outdoor (publicidade / vitrine)</option><option value="r">Rental 50×100 (residencial externo)</option><option value="m">Magnético 96×96 (indoor)</option></select>
+<label>Onde</label><select id="pos"></select>
+<label>Resolução</label><select id="res"></select>
+<div class="g"><div><label>Largura</label><select id="lw"></select></div><div><label>Altura</label><select id="lh"></select></div></div>
+<button id="go">Abrir 3D</button><div id="st"></div>
+<script>
+const UA=navigator.userAgent, IOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const I='/ar/v12/i/', A='/ar/v10/a/';
+const RES={f:[['5','P5'],['39','P3.9'],['29','P2.9 (só chão)']],r:[['39','P3.9'],['29','P2.9']],m:[['4','P4'],['30','P3.0'],['25','P2.5'],['18','P1.8']]};
+const POS={f:[['-p','Parede'],['','Chão'],['-e','Totem com estrutura']],r:[['-p','Parede'],['','Chão']],m:[['-p','Parede']]};
+const dim=(w,h)=>(String(w)+'x'+String(h)).replace(/\./g,'-');
+function abrir(id){
+  st.textContent='Abrindo '+id+'…';
+  if(IOS){ const a=document.createElement('a'); a.rel='ar'; a.href=I+id+'.usdz#allowsContentScaling=0'; a.appendChild(document.createElement('img')); document.body.appendChild(a); a.click(); return; }
+  const file=location.origin+A+id+'.gltf';
+  const q='file='+encodeURIComponent(file)+'&mode=ar_preferred&resizable=false&disable_occlusion=true'+(id.endsWith('-p')?'&enable_vertical_placement=true':'')+'&title='+encodeURIComponent(id);
+  location.href='intent://arvr.google.com/scene-viewer/1.0?'+q+'#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(location.href)+';end;';
+}
+const AT=[['7×3 magnético P3.0 parede','m7x3_30-p'],['Fachada 4×2 P5 parede','f4x2_5-p'],['Totem 3×2 P5 estrutura','f3x2_5-e'],['Totem 3×2 P5 chão','f3x2_5'],['Vitrine 2×2 P2.9','f2x2_29'],['Sala 4×2 P2.5 parede','m4x2_25-p'],['Gourmet 3×2 P3.9 parede','3x2_39-p'],['Piscina 4×2 P3.9 chão','4x2_39'],['Altar 6×3 P4 parede','m6x3_4-p'],['Fachada 9×3 P5 parede','f9x3_5-p']];
+atalhos.innerHTML=AT.map(([t,id])=>`<button data-id="${id}">${t}</button>`).join('');
+atalhos.addEventListener('click',e=>{const b=e.target.closest('button');if(b)abrir(b.dataset.id)});
+const opt=(el,l)=>el.innerHTML=l.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+function medidas(){ const F=fam.value;
+  if(F==='m'){ opt(lw,Array.from({length:10},(_,i)=>[i+1,(i+1)+' placas ('+((i+1)*0.96).toFixed(2).replace('.',',')+' m)'])); opt(lh,Array.from({length:5},(_,i)=>[i+1,(i+1)+' placas ('+((i+1)*0.96).toFixed(2).replace('.',',')+' m)'])); lw.value=4; lh.value=2; return; }
+  const W=F==='r'?12:16,H=F==='r'?6:8; opt(lw,Array.from({length:W-1},(_,i)=>{const v=(i+2)/2;return [v,String(v).replace('.',',')+' m']})); opt(lh,Array.from({length:H-1},(_,i)=>{const v=(i+2)/2;return [v,String(v).replace('.',',')+' m']})); lw.value=4; lh.value=2; }
+function famMudou(){ opt(pos,POS[fam.value]); opt(res,RES[fam.value]); medidas(); }
+fam.onchange=famMudou; famMudou();
+go.onclick=async()=>{ const F=fam.value, w=+lw.value, h=+lh.value; let p=pos.value; if(F==='f'&&res.value==='29') p='';
+  const id=(F==='m'?'m'+w+'x'+h:(F==='f'?'f':'')+dim(w,h))+'_'+res.value+p;
+  const r=await fetch((IOS?I+id+'.usdz':A+id+'.gltf'),{method:'HEAD'}).catch(()=>null);
+  if(!r||!r.ok){ st.textContent='Essa combinação não existe ('+id+'). Fixo: até 21 m² (+8×3, 8×4, 9×3, 10×5); rental: até 15 m², 6×3; meio metro só num lado.'; return; }
+  abrir(id); };
+</script></body></html>
