@@ -1143,7 +1143,7 @@ const TUT=[
   [IS_AND?'Para sair, toque na seta no canto de cima da tela.':'Para sair, toque no X no canto da tela.',
    PHONE(FLOOR+PANEL(100,70,40,24)+`<circle cx="98" cy="36" r="8" fill="#2a2a2f"/><path d="M94.5 32.5l7 7M101.5 32.5l-7 7" stroke="#fff" stroke-width="2"/><circle cx="98" cy="36" r="11" fill="none" stroke="#fff" stroke-width="2" class="a-ping"/>`)+`<g class="a-tap">${FINGER(98,40)}</g>`]
 ];
-const TSTEP=4200;
+const TSTEP=2500;
 let tutDone=false,tutCb=null,tutT=0,tutSpeed=1,tutRAF=0,tutLast=0,tutIdx=-1;
 function showTut(i){
   const [t,svg]=TUT[i]; $('tutS').innerHTML=svg; $('tutT').textContent=t||((arCur&&arCur.wall)?'Aponte o celular para a parede e mexa devagar até o painel aparecer.':'Aponte o celular para o chão e mexa devagar até o painel aparecer.'); $('tutN').textContent='Veja como usar · '+(i+1)+' de '+TUT.length;
