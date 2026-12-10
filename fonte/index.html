@@ -1112,8 +1112,8 @@ function arSize(w,h){
   if(F==='f'&&pc==='29') suf='';            // vitrine P2.9: no chão
   if(F==='m') suf='-p';                     // indoor: sempre na parede
   if(F==='r'&&suf==='-e') suf='';
-  if(F==='m'){ const c=Math.round(w/MG), r=Math.round(h/MG); if(c<1||r<1||c>10||r>5) return null;
-    return {w:+(c*MG).toFixed(2),h:+(r*MG).toFixed(2),c,r,mag:true,wall:true,id:'m'+c+'x'+r+'_'+pc+suf,exato:Math.abs(c*MG-w)<0.011&&Math.abs(r*MG-h)<0.011}; }
+  if(F==='m'){ const c=Math.round(w/(MG/2))/2, r=Math.round(h/MG); if(c<1||r<1||c>10||r>5) return null; // largura de meia em meia placa (48×96)
+    return {w:+(c*MG).toFixed(2),h:+(r*MG).toFixed(2),c,r,mag:true,wall:true,id:'m'+(String(c)+'x'+r).replace('.','-')+'_'+pc+suf,exato:Math.abs(c*MG-w)<0.011&&Math.abs(r*MG-h)<0.011}; }
   const L=LIM[F], dim=(x,y)=>(String(x)+'x'+String(y)).replace(/\./g,'-'), pre=F==='f'?'f':'';
   let a=Math.max(1,Math.round(w*2)/2), b=Math.max(1,Math.round(h*2)/2);
   const ok=(x,y)=>x>=1&&y>=1&&x<=L.w&&y<=L.h&&x*y<=L.a&&!((x%1)&&(y%1));
@@ -1129,7 +1129,7 @@ function arSize(w,h){
   return ok(x,y)?fim(x,y):null;
 }
 const ehMag=()=>fam()==='m';
-const IOSDIR=()=>'/ar/v12/i/';
+const IOSDIR=()=>'/ar/v13/i/';
 const MODE=arMode();
 let xp=false, arCur=null, LINK=false; // LINK: aberto pelo ?medida= (só o botão de ver no espaço)
 const ARR='<span class="arr" aria-hidden="true">→</span>';
@@ -1210,7 +1210,7 @@ function closeOverlay(){ ldTok++; stopTut(); $('arv').hidden=true; document.docu
 $('arX').addEventListener('click',closeOverlay);
 /* ---- abrir a câmera ---- */
 function intentURL(s){
-  const file=location.origin+'/ar/v10/a/'+s.id+'.gltf';
+  const file=location.origin+'/ar/v13/a/'+s.id+'.gltf';
   const q='file='+encodeURIComponent(file)+'&mode=ar_preferred&resizable=false&disable_occlusion=true'+(s.wall?'&enable_vertical_placement=true':'')+'&title='+encodeURIComponent('Painel de LED '+medTxt(s)+' · BSL Light')+(st.waLink?'&link='+encodeURIComponent(st.waLink):'');
   return 'intent://arvr.google.com/scene-viewer/1.0?'+q+'#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(stateURL('svf'))+';end;';
 }
@@ -1263,16 +1263,16 @@ function enterExplore(){
 let xMag=null;
 function montaX(){
   const mag=ehMag(), fk=fam(); if($('xsz')&&xMag===fk) return; xMag=fk; if($('xsz')) $('xsz').remove();
-  const LL=LIM[fam()]||LIM.f, [mw,mh]=mag?[10,5]:[LL.w*2,LL.h*2], mn=mag?1:2;
-  const f=(k,t,max)=>`<div class="field"><label for="x${k}">${t} <output id="x${k}o"></output></label><div class="row"><button type="button" class="pm" data-x="${k}" data-d="-1" aria-label="Diminuir ${t.toLowerCase()}">−</button><span class="dw"><input type="range" id="x${k}" min="${mn}" max="${max}" step="1"></span><button type="button" class="pm" data-x="${k}" data-d="1" aria-label="Aumentar ${t.toLowerCase()}">+</button></div></div>`;
-  document.querySelector('#s6 .cost').insertAdjacentHTML('beforebegin',`<div class="xsz" id="xsz">${f('w','Largura',mw)}${f('h','Altura',mh)}<p class="xh">${mag?'Em placas de 96 × 96 cm, até 10 × 5 placas.':'De 50 em 50 cm, até '+LL.a+' m² de painel.'}</p></div>`);
-  const passo=mag?MG:0.5;
-  $('xw').addEventListener('input',e=>setX(+e.target.value*passo,st.h,'w'));
+  const LL=LIM[fam()]||LIM.f, [mw,mh]=mag?[20,5]:[LL.w*2,LL.h*2], mn=mag?1:2;
+  const f=(k,t,max)=>`<div class="field"><label for="x${k}">${t} <output id="x${k}o"></output></label><div class="row"><button type="button" class="pm" data-x="${k}" data-d="-1" aria-label="Diminuir ${t.toLowerCase()}">−</button><span class="dw"><input type="range" id="x${k}" min="${(mag&&k==='w')?2:mn}" max="${max}" step="1"></span><button type="button" class="pm" data-x="${k}" data-d="1" aria-label="Aumentar ${t.toLowerCase()}">+</button></div></div>`;
+  document.querySelector('#s6 .cost').insertAdjacentHTML('beforebegin',`<div class="xsz" id="xsz">${f('w','Largura',mw)}${f('h','Altura',mh)}<p class="xh">${mag?'Placas de 96 × 96 cm (largura de meia em meia placa), até 10 × 5 placas.':'De 50 em 50 cm, até '+LL.a+' m² de painel.'}</p></div>`);
+  const passo=mag?MG:0.5, pW=mag?MG/2:0.5;
+  $('xw').addEventListener('input',e=>setX(+e.target.value*pW,st.h,'w'));
   $('xh').addEventListener('input',e=>setX(st.w,+e.target.value*passo,'h'));
-  document.querySelectorAll('#xsz .pm').forEach(b=>b.addEventListener('click',()=>{ const k=b.dataset.x, d=+b.dataset.d*passo; if(k==='w') setX(st.w+d,st.h,'w'); else setX(st.w,st.h+d,'h'); }));
+  document.querySelectorAll('#xsz .pm').forEach(b=>b.addEventListener('click',()=>{ const k=b.dataset.x, d=+b.dataset.d*(k==='w'?pW:passo); if(k==='w') setX(st.w+d,st.h,'w'); else setX(st.w,st.h+d,'h'); }));
 }
 function setX(w,h,k){
-  if(ehMag()){ const c=Math.min(10,Math.max(1,Math.round(w/MG))), r=Math.min(5,Math.max(1,Math.round(h/MG))); w=+(c*MG).toFixed(2); h=+(r*MG).toFixed(2); }
+  if(ehMag()){ const c=Math.min(10,Math.max(1,Math.round(w/(MG/2))/2)), r=Math.min(5,Math.max(1,Math.round(h/MG))); w=+(c*MG).toFixed(2); h=+(r*MG).toFixed(2); }
   else {
     const L=LIM[fam()]||LIM.f;
     w=Math.min(L.w,Math.max(1,Math.round(w*2)/2)); h=Math.min(L.h,Math.max(1,Math.round(h*2)/2));
@@ -1285,7 +1285,7 @@ function setX(w,h,k){
 function syncX(){
   if(!xp) return; montaX(); if(!$('xw')) return;
   const mag=xMag==='m', passo=mag?MG:0.5, mn=mag?1:2;
-  for(const [k,v,mx] of [['w',st.w,mag?10:(LIM[fam()]||LIM.f).w*2],['h',st.h,mag?5:(LIM[fam()]||LIM.f).h*2]]){ const i=$('x'+k), n=Math.round(v/passo); i.value=n; i.style.setProperty('--p',((Math.min(n,mx)-mn)/(mx-mn)*100)+'%'); $('x'+k+'o').textContent=fmtM(v)+' m'+(mag?' ('+n+' placa'+(n>1?'s':'')+')':''); }
+  for(const [k,v,mx] of [['w',st.w,mag?20:(LIM[fam()]||LIM.f).w*2],['h',st.h,mag?5:(LIM[fam()]||LIM.f).h*2]]){ const ps=(mag&&k==='w')?MG/2:passo, i=$('x'+k), n=Math.round(v/ps), pl=mag?(k==='w'?n/2:n):0; i.value=n; const m0=(mag&&k==='w')?2:mn; i.style.setProperty('--p',((Math.min(n,mx)-m0)/(mx-m0)*100)+'%'); $('x'+k+'o').textContent=fmtM(v)+' m'+(mag?' ('+String(pl).replace('.',',')+' placa'+(pl>1?'s':'')+')':''); }
 }
 /* ---- iPhone fora do Safari (Instagram, Facebook…): abre no Safari ---- */
 function stateURL(flag){

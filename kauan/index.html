@@ -21,7 +21,7 @@ label{font-size:13px;color:#9a9aa2;display:block;margin:6px 0 3px}
 <button id="go">Abrir 3D</button><div id="st"></div>
 <script>
 const UA=navigator.userAgent, IOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const I='/ar/v12/i/', A='/ar/v10/a/';
+const I='/ar/v13/i/', A='/ar/v13/a/';
 const RES={f:[['5','P5'],['39','P3.9'],['29','P2.9 (só chão)']],r:[['39','P3.9'],['29','P2.9']],m:[['4','P4'],['30','P3.0'],['25','P2.5'],['18','P1.8']]};
 const POS={f:[['-p','Parede'],['','Chão'],['-e','Totem com estrutura']],r:[['-p','Parede'],['','Chão']],m:[['-p','Parede']]};
 const dim=(w,h)=>(String(w)+'x'+String(h)).replace(/\./g,'-');
@@ -37,12 +37,12 @@ atalhos.innerHTML=AT.map(([t,id])=>`<button data-id="${id}">${t}</button>`).join
 atalhos.addEventListener('click',e=>{const b=e.target.closest('button');if(b)abrir(b.dataset.id)});
 const opt=(el,l)=>el.innerHTML=l.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
 function medidas(){ const F=fam.value;
-  if(F==='m'){ opt(lw,Array.from({length:10},(_,i)=>[i+1,(i+1)+' placas ('+((i+1)*0.96).toFixed(2).replace('.',',')+' m)'])); opt(lh,Array.from({length:5},(_,i)=>[i+1,(i+1)+' placas ('+((i+1)*0.96).toFixed(2).replace('.',',')+' m)'])); lw.value=4; lh.value=2; return; }
+  if(F==='m'){ opt(lw,Array.from({length:19},(_,i)=>{const c=(i+2)/2;return [c,String(c).replace('.',',')+' placas ('+(c*0.96).toFixed(2).replace('.',',')+' m)']})); opt(lh,Array.from({length:5},(_,i)=>[i+1,(i+1)+' placas ('+((i+1)*0.96).toFixed(2).replace('.',',')+' m)'])); lw.value=4; lh.value=2; return; }
   const W=F==='r'?12:16,H=F==='r'?6:8; opt(lw,Array.from({length:W-1},(_,i)=>{const v=(i+2)/2;return [v,String(v).replace('.',',')+' m']})); opt(lh,Array.from({length:H-1},(_,i)=>{const v=(i+2)/2;return [v,String(v).replace('.',',')+' m']})); lw.value=4; lh.value=2; }
 function famMudou(){ opt(pos,POS[fam.value]); opt(res,RES[fam.value]); medidas(); }
 fam.onchange=famMudou; famMudou();
 go.onclick=async()=>{ const F=fam.value, w=+lw.value, h=+lh.value; let p=pos.value; if(F==='f'&&res.value==='29') p='';
-  const id=(F==='m'?'m'+w+'x'+h:(F==='f'?'f':'')+dim(w,h))+'_'+res.value+p;
+  const id=(F==='m'?'m'+dim(w,h):(F==='f'?'f':'')+dim(w,h))+'_'+res.value+p;
   const r=await fetch((IOS?I+id+'.usdz':A+id+'.gltf'),{method:'HEAD'}).catch(()=>null);
   if(!r||!r.ok){ st.textContent='Essa combinação não existe ('+id+'). Fixo: até 21 m² (+8×3, 8×4, 9×3, 10×5); rental: até 15 m², 6×3; meio metro só num lado.'; return; }
   abrir(id); };
