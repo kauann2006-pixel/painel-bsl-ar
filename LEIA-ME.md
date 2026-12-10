@@ -8,8 +8,8 @@ Cópia do simulador de orçamento (bsl-light.vercel.app) com uma diferença: na 
 - Depois de ver no espaço, o resultado vira **"Gostou dessa medida? Tente outras."** com régua de largura e altura (de 50 em 50 cm, até 18 m²; largura até 8 m, altura até 4 m).
 
 ## Arquivos 3D
-`ar/v9/i/<id>.usdz` (iPhone) e `ar/v9/a/<id>.gltf` (Android). O id diz o gabinete, a medida, a resolução e onde fica:
-- `f7x3_5-p` = fixo outdoor 1×1 (publicidade/vitrine), 7 × 3 m, P5, na parede. Sem sufixo = no chão; `-t` = totem com poste (ilustrativo, a BSL não vende).
+`ar/v12/i/<id>.usdz` (iPhone) e `ar/v10/a/<id>.gltf` (Android). O id diz o gabinete, a medida, a resolução e onde fica:
+- `f7x3_5-p` = fixo outdoor 1×1 (publicidade/vitrine), 7 × 3 m, P5, na parede. Sem sufixo = no chão; `-e` = totem com a estrutura e o poste do desenho do site (ilustrativo, a BSL não vende).
 - `4x2_39` = rental 50×100 (residencial externo), P3.9 (ou `_29` = P2.9).
 - `m4x2_18-p` = magnético 96×96 indoor, 4 × 2 placas, P1.8 (ou `_4`, `_30`, `_25`), sempre na parede.
 O site escolhe o arquivo pelo modelo indicado no orçamento. Se gerar os modelos de novo, use uma pasta nova (`ar/v10/`) e ajuste os caminhos no `fonte/index.html` (os arquivos ficam em cache por 1 ano).
