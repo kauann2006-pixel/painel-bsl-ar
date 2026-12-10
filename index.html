@@ -1104,8 +1104,11 @@ function renderCTA(grupo){
   else $('cta').innerHTML=arBtn(s)+(s.exato?'':`<p class="arnote">Na visualização o painel aparece com ${esc(medTxt(s))}, a medida mais próxima em placas de 50 cm.</p>`);
   $('arBtn').addEventListener('click',clicou3D);
 }
+let jaViu=false; try{ jaViu=localStorage.getItem('bsl3dViu')==='1'; }catch(e){}
+function marcaViu(){ jaViu=true; try{ localStorage.setItem('bsl3dViu','1'); }catch(e){} }
 function clicou3D(){
   if(MODE==='ios-hand') return handoffIOS();
+  if(jaViu){ arCur=arSize(st.w,st.h); return openAR(true); } // já viu as instruções: abre direto
   openOverlay();
 }
 /* ---- tela de carregamento com instruções ---- */
@@ -1151,7 +1154,7 @@ function openOverlay(){
   let carregou=false, viu=false; const libera=()=>{ if(tok!==ldTok||$('arv').hidden||!carregou||!viu) return;
     $('arSpin').hidden=true; $('arT').textContent=(st.nome?st.nome+', s':'S')+'ua visualização está pronta!';
     $('arGo').className='btn hb1 rdb lit'; $('arGo').removeAttribute('aria-disabled'); hapt(); };
-  tutCb=()=>{ viu=true; libera(); }; startTut();
+  tutCb=()=>{ viu=true; marcaViu(); libera(); }; startTut();
   const load=MODE==='ql'?fetch(AR_BASE+'i/'+arCur.id+'.usdz',{cache:'force-cache'}).then(r=>r.blob()).catch(()=>{}):Promise.resolve();
   Promise.race([load,new Promise(r=>setTimeout(r,20000))]).then(()=>{ carregou=true; libera(); });
 }
@@ -1163,10 +1166,12 @@ function intentURL(s){
   const q='file='+encodeURIComponent(file)+'&mode=ar_preferred&resizable=false&disable_occlusion=true&title='+encodeURIComponent('Painel de LED '+medTxt(s)+' · BSL Light')+(st.waLink?'&link='+encodeURIComponent(st.waLink):'');
   return 'intent://arvr.google.com/scene-viewer/1.0?'+q+'#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(stateURL('svf'))+';end;';
 }
-function openAR(){
-  const s=arCur; if(!s||$('arGo').classList.contains('off')) return;
+function openAR(direto){
+  const s=arCur; if(!s||(direto!==true&&$('arGo').classList.contains('off'))) return;
+  marcaViu();
   px('ViewContent',{content_name:'ar '+s.id});
   if(MODE==='ql'){
+    document.querySelectorAll('a[rel=ar]').forEach(x=>x.remove());
     const a=document.createElement('a'); a.rel='ar'; a.style.display='none';
     a.href=AR_BASE+'i/'+s.id+'.usdz#allowsContentScaling=0&callToAction='+encodeURIComponent('Falar com o Kauan')+'&checkoutTitle='+encodeURIComponent('Painel de LED '+medTxt(s))+'&checkoutSubtitle='+encodeURIComponent('BSL Light · orçamento pelo WhatsApp');
     a.appendChild(document.createElement('img')); document.body.appendChild(a);
@@ -1178,10 +1183,11 @@ function openAR(){
     document.addEventListener('visibilitychange',vh);
     location.href=intentURL(s);
     setTimeout(()=>{ document.removeEventListener('visibilitychange',vh); if(saiu||document.visibilityState!=='visible') return;
-      if(IAB) howAndroid(); else { $('arMsg').hidden=false; $('arMsg').textContent='Não abriu? Atualize o app Google e o Chrome pela Play Store e toque de novo.'; } },2600);
+      const msg='Não abriu? Atualize o app Google e o Chrome pela Play Store e toque de novo.';
+      if(IAB) howAndroid(); else if($('arv').hidden){ showB('A câmera não abriu',msg); $('arBSpin').hidden=true; $('arBBtns').innerHTML='<button type="button" class="btn link" id="arBack">Voltar</button>'; $('arBack').addEventListener('click',closeOverlay); } else { $('arMsg').hidden=false; $('arMsg').textContent=msg; } },2600);
   }
 }
-$('arGo').addEventListener('click',openAR);
+$('arGo').addEventListener('click',()=>openAR());
 // voltou da câmera: a tela do orçamento vira "tente outras medidas"
 function voltouAR(){ closeOverlay(); enterExplore(); }
 /* ---- tente outras medidas ---- */
