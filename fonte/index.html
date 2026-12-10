@@ -1097,10 +1097,10 @@ function pitchCode(F){ let p='39'; try{ p=PC[recomenda().p]||'39'; }catch(e){}
   return ['5','39','29'].includes(p)?p:'5'; }
 function arSize(w,h){
   const F=fam(), pc=pitchCode(F), wall=ehParede(), totem=!wall&&ehTotem()&&F==='f'&&pc!=='29';
-  let suf=wall?'-p':(totem&&comPoste?'-e':'');
+  let suf=wall?'-p':(totem&&comPoste?'-t':'');
   if(F==='f'&&pc==='29') suf='';            // vitrine P2.9: no chão
   if(F==='m') suf='-p';                     // indoor: sempre na parede
-  if(F==='r'&&suf==='-e') suf='';
+  if(F==='r'&&suf==='-t') suf='';
   if(F==='m'){ const c=Math.round(w/MG), r=Math.round(h/MG); if(c<1||r<1||c>10||r>5) return null;
     return {w:+(c*MG).toFixed(2),h:+(r*MG).toFixed(2),c,r,mag:true,wall:true,id:'m'+c+'x'+r+'_'+pc+suf,exato:Math.abs(c*MG-w)<0.011&&Math.abs(r*MG-h)<0.011}; }
   const L=LIM[F], dim=(x,y)=>(String(x)+'x'+String(y)).replace(/\./g,'-'), pre=F==='f'?'f':'';
@@ -1123,7 +1123,7 @@ let xp=false, arCur=null;
 const ARR='<span class="arr" aria-hidden="true">→</span>';
 const medTxt=s=>fmtM(s.w)+' × '+fmtM(s.h)+' m';
 function arBtn(s){
-  if(s.totem) return `<button type="button" class="btn hb1 arb" id="arBtn" data-poste="1"><span>${xp?'Ver '+esc(medTxt(s))+' com poste':'Visualizar com poste em 3D'}</span>${ARR}</button><button type="button" class="btn ghost arb arb2" id="arBtn2" data-poste="0">Ver sem poste</button><p class="arnote">A estrutura e o poste aparecem só para você ver o painel na altura (2,6 m do chão). A BSL Light não vende a estrutura nem o poste.</p>`;
+  if(s.totem) return `<button type="button" class="btn hb1 arb" id="arBtn" data-poste="1"><span>${xp?'Ver '+esc(medTxt(s))+' com poste':'Visualizar com poste em 3D'}</span>${ARR}</button><button type="button" class="btn ghost arb arb2" id="arBtn2" data-poste="0">Ver sem poste</button><p class="arnote">O poste aparece só para você ver o painel na altura (2,6 m do chão). A BSL Light não vende o poste.</p>`;
   return `<button type="button" class="btn hb1 arb" id="arBtn"><span>${xp?'Ver '+esc(medTxt(s))+' no seu espaço':'Visualizar no seu espaço em 3D'}</span>${ARR}</button>`; }
 function renderCTA(grupo){
   const s=arSize(st.w,st.h), pode=s&&MODE!=='old'&&MODE!=='desk';
@@ -1190,14 +1190,14 @@ function openOverlay(){
     $('arSpin').hidden=true; $('arT').textContent=(st.nome?st.nome+', s':'S')+'ua visualização está pronta!';
     $('arGo').className='btn hb1 rdb lit'; $('arGo').removeAttribute('aria-disabled'); hapt(); };
   tutCb=()=>{ viu=true; marcaViu(); libera(); }; startTut();
-  const load=MODE==='ql'?fetch('/ar/v10/i/'+arCur.id+'.usdz',{cache:'force-cache'}).then(r=>r.blob()).catch(()=>{}):Promise.resolve();
+  const load=MODE==='ql'?fetch('/ar/v9/i/'+arCur.id+'.usdz',{cache:'force-cache'}).then(r=>r.blob()).catch(()=>{}):Promise.resolve();
   Promise.race([load,new Promise(r=>setTimeout(r,20000))]).then(()=>{ carregou=true; libera(); });
 }
 function closeOverlay(){ ldTok++; stopTut(); $('arv').hidden=true; document.documentElement.style.overflow=''; }
 $('arX').addEventListener('click',closeOverlay);
 /* ---- abrir a câmera ---- */
 function intentURL(s){
-  const file=location.origin+'/ar/v10/a/'+s.id+'.gltf';
+  const file=location.origin+'/ar/v9/a/'+s.id+'.gltf';
   const q='file='+encodeURIComponent(file)+'&mode=ar_preferred&resizable=false&disable_occlusion=true'+(s.wall?'&enable_vertical_placement=true':'')+'&title='+encodeURIComponent('Painel de LED '+medTxt(s)+' · BSL Light')+(st.waLink?'&link='+encodeURIComponent(st.waLink):'');
   return 'intent://arvr.google.com/scene-viewer/1.0?'+q+'#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(stateURL('svf'))+';end;';
 }
@@ -1208,7 +1208,7 @@ function openAR(direto){
   if(MODE==='ql'){
     document.querySelectorAll('a[rel=ar]').forEach(x=>x.remove());
     const a=document.createElement('a'); a.rel='ar'; a.style.display='none';
-    a.href='/ar/v10/i/'+s.id+'.usdz#allowsContentScaling=0&callToAction='+encodeURIComponent('Falar com o Kauan')+'&checkoutTitle='+encodeURIComponent('Painel de LED '+medTxt(s))+'&checkoutSubtitle='+encodeURIComponent('BSL Light · orçamento pelo WhatsApp');
+    a.href='/ar/v9/i/'+s.id+'.usdz#allowsContentScaling=0&callToAction='+encodeURIComponent('Falar com o Kauan')+'&checkoutTitle='+encodeURIComponent('Painel de LED '+medTxt(s))+'&checkoutSubtitle='+encodeURIComponent('BSL Light · orçamento pelo WhatsApp');
     a.appendChild(document.createElement('img')); document.body.appendChild(a);
     a.addEventListener('message',e=>{ if(e.data==='_apple_ar_quicklook_button_tapped'&&st.waLink){ px('Contact',{content_name:'ar'}); location.href=st.waLink; } },false);
     window.__ar=a.href; a.click(); setTimeout(voltouAR,1000); return;
@@ -1320,7 +1320,8 @@ $('redo').addEventListener('click',()=>{ xp=false; $('s6').classList.remove('xp'
   // link pronto para mandar a cliente: ?medida=7x3 abre direto o resultado com a régua de medidas
   const med=(p.get('medida')||'').replace(',','.').match(/^(\d+(?:\.5)?)x(\d+(?:\.5)?)$/);
   if(!raw&&med){ p.delete('medida'); try{ history.replaceState(null,'',location.pathname+(p.toString()?'?'+p.toString():'')); }catch(e){}
-    const s0=arSize(+med[1],+med[2]); if(s0){ st.uso='pub_out'; st.cen='fachada'; st.d=12; st.nec='imediato'; st.w=s0.w; st.h=s0.h; st.nome='';
+    st.uso='pub_in'; st.cen='loja'; st.d=5; st.nec='imediato'; st.nome=''; // link pronto: painel fixo indoor (magnético P3.0)
+    const s0=arSize(+med[1],+med[2]); if(s0){ st.w=s0.w; st.h=s0.h;
       resultado(); go(7); enterExplore(); if(MODE==='ql'||MODE==='sv') openOverlay(); } }
   if(raw){ const fail=p.has('svf'); p.delete('v3d'); p.delete('svf');
     try{ history.replaceState(null,'',location.pathname+(p.toString()?'?'+p.toString():'')); }catch(e){}
