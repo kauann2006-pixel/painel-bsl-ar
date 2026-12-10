@@ -282,7 +282,9 @@ label[for=ms],label[for=d]{display:none!important}
 .arv .ldt{margin:0 0 4px}
 .arv .ldh{color:var(--mut);margin:0 0 10px;font-size:14px}
 .arv .rdb{width:100%;margin-top:6px}
-.arv .rdb[disabled]{opacity:.45;pointer-events:none}
+.arv .rdb{transition:opacity .5s,filter .5s,box-shadow .5s}
+.arv .rdb.off{opacity:.35;filter:grayscale(.5);pointer-events:none;box-shadow:none}
+.arv .rdb.lit{animation:acende .9s ease-out}@keyframes acende{0%{box-shadow:0 0 0 0 rgba(227,38,45,.8)}100%{box-shadow:0 0 0 18px rgba(227,38,45,0)}}
 .arv .lds{margin:0 0 14px;color:var(--mut)}
 .x2{position:fixed;top:max(18px,env(safe-area-inset-top));right:16px;background:rgba(255,255,255,.14);color:#fff;font:700 14px/1 Archivo,system-ui,sans-serif;padding:8px 12px;border-radius:16px;z-index:6;pointer-events:none}
 .x2[hidden]{display:none}
@@ -304,6 +306,8 @@ label[for=ms],label[for=d]{display:none!important}
 .iabS text{stroke:none;paint-order:normal}.iabT{font:600 16px/1.3 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);margin:18px 0 8px}.iabS{width:100%;max-width:320px;display:block;margin:0 auto 10px}
 .iabDot{animation:iabp 1.2s ease-in-out infinite;transform-origin:center}@keyframes iabp{50%{transform:scale(1.18)}}
 .iabL{margin:0 0 8px;padding-left:22px;font:15px/1.45 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);text-align:left}.iabL li{margin:4px 0}
+#fig6 .tl,#hint6{display:none}
+.res6 .rt{margin:12px 0 2px}
 /* tente outras medidas (depois de ver no espaço) */
 .xsz{flex:none;margin-top:6px}
 .xsz .field{margin:2px 0}
@@ -400,8 +404,8 @@ label[for=ms],label[for=d]{display:none!important}
   </section>
 
   <section class="step res6" id="s6">
-    <h2 id="rtitle" class="rt">Seu painel ideal</h2>
     <div class="fig rfig" id="fig6"><canvas id="cv6" aria-label="Seu painel em 3D, arraste para girar"></canvas><p class="hint" id="hint6">Arraste para girar</p><div class="tl"><b class="sz" id="rmodel"></b><small class="rl" id="rlinha"></small></div></div>
+    <h2 id="rtitle" class="rt">Seu painel ideal</h2>
     <div class="spec" id="rtab"></div>
     <div class="cost"><span>Valor estimado</span><b id="rprice"></b><small>Valor estimado dos painéis de LED. Estrutura metálica e instalação não estão inclusas nesse valor.</small></div>
     <div class="cta" id="cta"></div>
@@ -419,7 +423,7 @@ label[for=ms],label[for=d]{display:none!important}
     <div class="tut"><svg id="tutS" viewBox="0 0 240 190" aria-hidden="true"></svg></div>
     <p class="tutT" id="tutT" aria-live="polite"></p>
     <div class="tutD" id="tutD"></div>
-    <button type="button" class="btn hb1 rdb" id="arGo" disabled><span id="arGoT">Carregando…</span><span class="arr" aria-hidden="true">→</span></button>
+    <button type="button" class="btn hb1 rdb" id="arGo"><span id="arGoT">Carregando…</span><span class="arr" aria-hidden="true">→</span></button>
     <p class="arnote" id="arMsg" hidden></p>
   </div>
   <div class="arin" id="arB" hidden>
@@ -1015,7 +1019,7 @@ function resultado(){
   $('rtitle').textContent=st.nome+', este é o seu painel';
   $('rmodel').textContent=m.n; $('rlinha').textContent='Modelo indicado · '+m.t;
   $('rprice').textContent=brl(lo)+' – '+brl(hi);
-  const cel=[['Finalidade',u.t,'w2'],['Tamanho',fmtM(st.w)+' × '+fmtM(st.h)+' m'],['Área',fmt(area)+' m²'],['Resolução',cols+'×'+rows+' px'],['Distância',st.d+' m'],['Diagonal',Math.round(Math.hypot(st.w,st.h)/0.0254)+'"'],uso().mod?['Gabinetes',gabTxt()[0]]:(uso().id==='res_out'||fixoParede())?['Placas',placasTxt(),'w2']:['Pixels',(cols*rows).toLocaleString('pt-BR')]];
+  const cel=[['Finalidade',u.t,'w2'],['Tamanho',fmtM(st.w)+' × '+fmtM(st.h)+' m'],['Modelo',m.n],['Resolução',cols+'×'+rows+' px'],['Polegadas',Math.round(Math.hypot(st.w,st.h)/0.0254)+'"']];
   $('rtab').innerHTML=cel.map(([a,b,k])=>`<div class="${k||''}"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('');
   const nec=NECS.find(x=>x.id===st.nec)||NECS[3];
   const msg=`Olá, Kauan! Fiz uma simulação pelo site.\n\nFinalidade: ${u.t} (${c.t})\nMedida: ${fmtM(st.w)} x ${fmtM(st.h)} m\nModelo: ${m.n} ${m.t}`;
@@ -1118,35 +1122,38 @@ const TUT=[
    PHONE(FLOOR+PANEL(100,70,40,24)+`<circle cx="98" cy="36" r="8" fill="#2a2a2f"/><path d="M94.5 32.5l7 7M101.5 32.5l-7 7" stroke="#fff" stroke-width="2"/><circle cx="98" cy="36" r="11" fill="none" stroke="#fff" stroke-width="2" class="a-ping"/>`)+`<g class="a-tap">${FINGER(98,40)}</g>`]
 ];
 const TSTEP=4200;
-let tutT=0,tutSpeed=1,tutRAF=0,tutLast=0,tutIdx=-1;
+let tutDone=false,tutCb=null,tutT=0,tutSpeed=1,tutRAF=0,tutLast=0,tutIdx=-1;
 function showTut(i){
   const [t,svg]=TUT[i]; $('tutS').innerHTML=svg; $('tutT').textContent=t; $('tutN').textContent='Veja como usar · '+(i+1)+' de '+TUT.length;
   $('tutD').innerHTML=TUT.map((_,k)=>`<i class="${k<i?'done':k===i?'on':''}" style="--d:${TSTEP}ms"></i>`).join('');
 }
-function setSpeed(v){ tutSpeed=v; $('x2').hidden=v===1; try{ $('arA').getAnimations({subtree:true}).forEach(a=>a.playbackRate=v); }catch(e){} }
+const TBASE=1.2;
+function setSpeed(v){ tutSpeed=v; $('x2').hidden=v<=TBASE; try{ $('arA').getAnimations({subtree:true}).forEach(a=>a.playbackRate=v); }catch(e){} }
 function tutLoop(now){
   if(!tutLast) tutLast=now; tutT+=(now-tutLast)*tutSpeed; tutLast=now;
   const i=Math.floor(tutT/TSTEP)%TUT.length;
   if(i!==tutIdx){ tutIdx=i; showTut(i); requestAnimationFrame(()=>setSpeed(tutSpeed)); }
+  if(tutT>=TUT.length*TSTEP&&!tutDone){ tutDone=true; if(tutCb) tutCb(); }
   tutRAF=requestAnimationFrame(tutLoop);
 }
-function startTut(){ cancelAnimationFrame(tutRAF); tutT=0; tutLast=0; tutIdx=-1; setSpeed(1); tutRAF=requestAnimationFrame(tutLoop); }
-function stopTut(){ cancelAnimationFrame(tutRAF); tutRAF=0; setSpeed(1); }
+function startTut(){ cancelAnimationFrame(tutRAF); tutT=0; tutLast=0; tutIdx=-1; tutDone=false; setSpeed(TBASE); tutRAF=requestAnimationFrame(tutLoop); }
+function stopTut(){ cancelAnimationFrame(tutRAF); tutRAF=0; setSpeed(TBASE); }
 // segurar no lado direito da tela acelera a animação (2x), como nos stories
-{ const ov=$('arv'), fast=e=>{ if($('arA').hidden||!tutRAF||e.target.closest('button')) return; if(e.clientX>innerWidth*0.55) setSpeed(2); }, slow=()=>{ if(tutSpeed!==1) setSpeed(1); };
+{ const ov=$('arv'), fast=e=>{ if($('arA').hidden||!tutRAF||e.target.closest('button')) return; if(e.clientX>innerWidth*0.55) setSpeed(2); }, slow=()=>{ if(tutSpeed!==TBASE) setSpeed(TBASE); };
   ov.addEventListener('pointerdown',fast); ['pointerup','pointercancel','pointerleave'].forEach(t=>ov.addEventListener(t,slow)); ov.addEventListener('contextmenu',e=>{ if(!$('arA').hidden) e.preventDefault(); }); }
 let ldTok=0;
 function openOverlay(){
   arCur=arSize(st.w,st.h); if(!arCur) return;
   const tok=++ldTok;
   $('arv').hidden=false; $('arA').hidden=false; $('arB').hidden=true; $('arMsg').hidden=true;
-  $('arSpin').hidden=false; $('arT').textContent='Carregando visualização'; $('arGo').disabled=true; $('arGoT').textContent='Carregando…';
-  document.documentElement.style.overflow='hidden'; startTut();
-  const t0=performance.now(), min=new Promise(r=>setTimeout(r,2200));
-  const load=MODE==='ql'?fetch(AR_BASE+'i/'+arCur.id+'.usdz',{cache:'force-cache'}).then(r=>r.blob()).catch(()=>{}):Promise.resolve();
-  Promise.race([Promise.all([min,load]),new Promise(r=>setTimeout(r,20000))]).then(()=>{ if(tok!==ldTok||$('arv').hidden) return;
+  $('arSpin').hidden=false; $('arT').textContent='Carregando visualização'; $('arGo').className='btn hb1 rdb off'; $('arGo').setAttribute('aria-disabled','true'); $('arGoT').textContent='Ver '+medTxt(arCur)+' no meu espaço';
+  document.documentElement.style.overflow='hidden';
+  let carregou=false, viu=false; const libera=()=>{ if(tok!==ldTok||$('arv').hidden||!carregou||!viu) return;
     $('arSpin').hidden=true; $('arT').textContent=(st.nome?st.nome+', s':'S')+'ua visualização está pronta!';
-    $('arGo').disabled=false; $('arGoT').textContent='Ver '+medTxt(arCur)+' no meu espaço'; hapt(); });
+    $('arGo').className='btn hb1 rdb lit'; $('arGo').removeAttribute('aria-disabled'); hapt(); };
+  tutCb=()=>{ viu=true; libera(); }; startTut();
+  const load=MODE==='ql'?fetch(AR_BASE+'i/'+arCur.id+'.usdz',{cache:'force-cache'}).then(r=>r.blob()).catch(()=>{}):Promise.resolve();
+  Promise.race([load,new Promise(r=>setTimeout(r,20000))]).then(()=>{ carregou=true; libera(); });
 }
 function closeOverlay(){ ldTok++; stopTut(); $('arv').hidden=true; document.documentElement.style.overflow=''; }
 $('arX').addEventListener('click',closeOverlay);
@@ -1157,7 +1164,7 @@ function intentURL(s){
   return 'intent://arvr.google.com/scene-viewer/1.0?'+q+'#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(stateURL('svf'))+';end;';
 }
 function openAR(){
-  const s=arCur; if(!s) return;
+  const s=arCur; if(!s||$('arGo').classList.contains('off')) return;
   px('ViewContent',{content_name:'ar '+s.id});
   if(MODE==='ql'){
     const a=document.createElement('a'); a.rel='ar'; a.style.display='none';
