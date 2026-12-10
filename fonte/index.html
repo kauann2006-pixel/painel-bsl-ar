@@ -211,6 +211,12 @@ label[for=ms],label[for=d]{display:none!important}
 .panel .ms label{font-size:15px;color:var(--ink);margin-bottom:2px}.panel .ms label output{font-size:18px}
 .panel{padding-bottom:max(22px,env(safe-area-inset-bottom,0px))!important}
 #mStd[hidden],#mCus[hidden]{display:none}
+.cbw{position:relative;display:block}
+.cbub{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);width:max-content;max-width:min(280px,80vw);background:var(--acc);color:#fff;border:0;border-radius:10px;padding:8px 12px;font:600 13px/1.3 "IBM Plex Sans",system-ui,sans-serif;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.4);cursor:pointer;z-index:5;animation:cbIn .35s ease-out}
+.cbub::after{content:'';position:absolute;left:50%;top:100%;transform:translateX(-50%);border:8px solid transparent;border-top-color:var(--acc)}
+.cbub[hidden]{display:none}
+@keyframes cbIn{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (prefers-reduced-motion:reduce){.cbub{animation:none}}
 .mtit{margin:0 0 6px;font-size:14px;color:var(--mut)}
 .mi{display:flex;align-items:flex-end;gap:10px}
 .mi label{flex:1;display:block;font-size:13px;color:var(--mut)}
@@ -360,7 +366,7 @@ label[for=ms],label[for=d]{display:none!important}
     <div class="fig" id="fig"><canvas id="cv3" aria-label="Painel em 3D, arraste para girar"></canvas><p class="hint" id="hint">Arraste para girar</p>
       <div class="tl"><h2 class="qt">Qual tamanho você imagina?</h2><b class="sz" id="sz"></b><p class="pop" id="pop" hidden></p></div>
       <div class="panel">
-        <div id="mStd"><div class="field ms"><label for="ms">Medida <output id="mo"></output></label><div class="row msr"><button class="stp" data-s="-1" aria-label="Medida menor">‹</button><div class="msw"><span class="bub" id="bms" aria-hidden="true"></span><input type="range" id="ms" min="0" max="5" step="1" aria-label="Medida do painel"><div class="ticks" id="ticks"></div></div><button class="stp" data-s="1" aria-label="Medida maior">›</button></div></div><button type="button" class="btn link mtg" id="toCustom">Tenho uma medida específica</button></div>
+        <div id="mStd"><div class="field ms"><label for="ms">Medida <output id="mo"></output></label><div class="row msr"><button class="stp" data-s="-1" aria-label="Medida menor">‹</button><div class="msw"><span class="bub" id="bms" aria-hidden="true"></span><input type="range" id="ms" min="0" max="5" step="1" aria-label="Medida do painel"><div class="ticks" id="ticks"></div></div><button class="stp" data-s="1" aria-label="Medida maior">›</button></div></div><span class="cbw"><button type="button" class="cbub" id="cbub" hidden>Procurando uma medida que não encontrou? Clique aqui para digitar manualmente</button><button type="button" class="btn link mtg" id="toCustom">Tenho uma medida específica</button></span></div>
         <div id="mCus" hidden><p class="mtit">Digite a medida do painel</p><div class="mi"><label for="iw">Largura<span class="mib"><input id="iw" type="text" inputmode="decimal" autocomplete="off" placeholder="3,0"><b>m</b></span></label><span class="mx">×</span><label for="ih">Altura<span class="mib"><input id="ih" type="text" inputmode="decimal" autocomplete="off" placeholder="2,0"><b>m</b></span></label></div><p class="mnote" id="mnote"></p><button type="button" class="btn link mtg" id="toStd">Ver medidas padrão</button></div>
         <div class="pnav"><button class="btn ghost fback" data-go="2">Voltar</button><button class="btn fab" id="fab" data-go="4">Confirmar medida</button></div>
       </div>
@@ -565,6 +571,8 @@ const V2=mkView('cv4','fig4','hint4','fab4','dist',0.95,0.3);
 const V6=mkView('cv6','fig6','hint6','fab6','size',0.55,0.14);
 
 function go(n){
+  clearTimeout(window.cbT); if($('cbub')) $('cbub').hidden=true;
+  if(n===3&&!st.custom) window.cbT=setTimeout(()=>{ if(!st.custom&&$('s3').classList.contains('on')) $('cbub').hidden=false; },10000); // 10 s sem achar a medida: oferece digitar
   document.querySelectorAll('.step').forEach((s,i)=>s.classList.toggle('on',i===n));
   $('prog').hidden = n===0;
   const k=Math.min(n,5);
@@ -634,7 +642,9 @@ function bubble(inp,b,txt){ const r=inp.getBoundingClientRect(), pr=inp.parentEl
 const bMs=()=>{ const m=cen().pre[+$('ms').value]||[st.w,st.h]; bubble($('ms'),$('bms'),fmtM(m[0])+' × '+fmtM(m[1])); }, bD=()=>bubble($('d'),$('bd'),$('d').value+' m');
 ['input','pointerdown'].forEach(ev=>{ $('ms').addEventListener(ev,bMs); $('d').addEventListener(ev,bD); });
 // medida específica: alterna entre o fader de medidas padrão e os faders de largura e altura
-$('toCustom').addEventListener('click',()=>{ st.custom=true; $('mnote').textContent=''; syncSize(); setTimeout(()=>{ $('iw').focus(); $('iw').select(); },50); });
+$('cbub').addEventListener('click',()=>$('toCustom').click());
+$('mStd').addEventListener('pointerdown',e=>{ if(!e.target.closest('#cbub')) $('cbub').hidden=true; }); // mexeu na régua: some a bolha
+$('toCustom').addEventListener('click',()=>{ clearTimeout(window.cbT); $('cbub').hidden=true; st.custom=true; $('mnote').textContent=''; syncSize(); setTimeout(()=>{ $('iw').focus(); $('iw').select(); },50); });
 $('toStd').addEventListener('click',()=>{ st.custom=false; const L=cen().pre; let bi=0; L.forEach(([a,h],i)=>{ if(Math.abs(a-st.w)+Math.abs(h-st.h)<Math.abs(L[bi][0]-st.w)+Math.abs(L[bi][1]-st.h)) bi=i; }); st.si=bi; [st.w,st.h]=L[bi]; hapt(); syncSize(); });
 $('ms').addEventListener('input',e=>{ const i=+e.target.value; if(i!==st.si){ st.si=i; [st.w,st.h]=cen().pre[i]; hapt(); } moving(v3); syncSize(); });
 $('d').addEventListener('input',e=>{const v=+e.target.value; if(v!==st.d){st.d=v; hapt();} moving(V2); updDist();});
