@@ -30,4 +30,4 @@ Depois que a pessoa coloca WhatsApp e nome uma vez, as próximas simulações no
 ## Primeiro acesso e Eventos / Locadora (16/12)
 - No primeiro acesso a capa não aparece: o site abre na primeira pergunta. A capa só aparece quando a pessoa fecha e abre de novo (`bslVisto` no aparelho).
 - No Pixel, `IniciouSimulacao` conta quando a pessoa responde a primeira pergunta (antes era ao sair da capa).
-- "Eventos / Locadora" é um caminho curto: metragem (3 a 90 m², de 3 em 3), indoor/outdoor, P3.9/P2.9/tanto faz, WhatsApp e nome, botão do WhatsApp. Sem 3D e sem valor. No rastreio, as telas usam os nomes 04 Tamanho, 06 Necessidade, 07 Formulário e 08 Resultado.
+- "Eventos / Locadora" é um caminho curto: metragem (3 a 400 m², de 3 em 3), indoor/outdoor, P3.9/P2.9/tanto faz, WhatsApp e nome, botão do WhatsApp. Sem 3D e sem valor. No rastreio, as telas usam os nomes 04 Tamanho, 06 Necessidade, 07 Formulário e 08 Resultado.

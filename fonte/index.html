@@ -435,7 +435,7 @@ label[for=ms],label[for=d]{display:none!important}
     <h2>Quantos metros de painel você precisa?</h2>
     <p class="sub">Arraste para escolher a metragem total.</p>
     <div class="evm"><b id="evM"></b></div>
-    <div class="row"><button type="button" class="pm" data-ev="-1" aria-label="Diminuir metragem">−</button><input type="range" id="evR" min="3" max="90" step="3" aria-label="Metragem total do painel"><button type="button" class="pm" data-ev="1" aria-label="Aumentar metragem">+</button></div>
+    <div class="row"><button type="button" class="pm" data-ev="-1" aria-label="Diminuir metragem">−</button><input type="range" id="evR" min="0" max="1000" step="1" aria-label="Metragem total do painel"><button type="button" class="pm" data-ev="1" aria-label="Aumentar metragem">+</button></div>
     <div class="nav"><button class="btn ghost" data-go="1">Voltar</button><button class="btn" data-go="9">Confirmar metragem</button></div>
   </section>
 
@@ -1136,10 +1136,13 @@ $('kauan').href='https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent('Olá, Kau
 $('redo').addEventListener('click',()=>{st.uso=null;st.cen=null;document.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));go(1);});
 /* ---- eventos / locadora ---- */
 const ev={m:12,amb:'',mod:''};
-const evMet=()=>ev.m+' m²'+(ev.m>=90?' ou mais':'');
-function evSync(){ $('evR').value=ev.m; setP($('evR')); $('evM').textContent=ev.m+(ev.m>=90?'+':'')+' m²'; }
-$('evR').addEventListener('input',e=>{ const v=+e.target.value; if(v!==ev.m){ ev.m=v; hapt(); } evSync(); });
-document.querySelectorAll('.pm[data-ev]').forEach(b=>b.addEventListener('click',()=>{ const v=Math.min(90,Math.max(3,ev.m+3*b.dataset.ev)); if(v!==ev.m){ ev.m=v; hapt(); } evSync(); }));
+const EV_MAX=399; // último múltiplo de 3 antes de 400: aparece como "400+"
+// a barra anda mais devagar nas metragens pequenas (as mais comuns) e mais rápido perto de 400
+const evPos=m=>Math.round(1000*Math.sqrt((m-3)/(EV_MAX-3))), evVal=p=>3+3*Math.round((EV_MAX-3)/3*(p/1000)**2);
+const evMet=()=>ev.m>=EV_MAX?'400 m² ou mais':ev.m+' m²';
+function evSync(arr){ if(!arr) $('evR').value=evPos(ev.m); setP($('evR')); $('evR').setAttribute('aria-valuetext',evMet()); $('evM').textContent=(ev.m>=EV_MAX?'400+':ev.m)+' m²'; }
+$('evR').addEventListener('input',e=>{ const v=evVal(+e.target.value); if(v!==ev.m){ ev.m=v; hapt(); } evSync(true); });
+document.querySelectorAll('.pm[data-ev]').forEach(b=>b.addEventListener('click',()=>{ const v=Math.min(EV_MAX,Math.max(3,ev.m+3*b.dataset.ev)); if(v!==ev.m){ ev.m=v; hapt(); } evSync(); }));
 document.querySelectorAll('.evo').forEach(g=>g.addEventListener('click',e=>{ const b=e.target.closest('.opt'); if(!b) return;
   ev[g.dataset.k]=b.dataset.v; g.querySelectorAll('.opt').forEach(o=>o.classList.toggle('sel',o===b)); $('evOk').disabled=!(ev.amb&&ev.mod); }));
 function evFim(){
@@ -1150,7 +1153,7 @@ function evFim(){
   go(11);
 }
 function evLead(){
-  const dados={nome:st.nome, whatsapp:st.tel, necessidade:'', finalidade:EVENTO.t, projeto:ev.amb, medida:evMet(), area:String(ev.m), distancia:'', modelo:ev.mod, resolucao:'', valorMin:'', valorMax:'', origem:origem()};
+  const dados={nome:st.nome, whatsapp:st.tel, necessidade:'', finalidade:EVENTO.t, projeto:ev.amb, medida:evMet(), area:ev.m>=EV_MAX?'400':String(ev.m), distancia:'', modelo:ev.mod, resolucao:'', valorMin:'', valorMax:'', origem:origem()};
   px('Lead',{content_name:EVENTO.t});
   if(!CFG.SHEET_URL) return;
   try{ fetch(CFG.SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(dados),keepalive:true}); }catch(e){}
