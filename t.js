@@ -1,0 +1,94 @@
+/* Pixel do Meta do simulador (FORMULARIO PX, o mesmo da LP do totem).
+   Todos os eventos do simulador saem com nome próprio (LeadSimulador, ContactSimulador...)
+   para não se misturar com o "Lead" da LP do totem. Só o PageView fica padrão. */
+(function(){
+  if(window.fbq) return; // o próprio site já carregou um Pixel
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init','1413247077285985');fbq('track','PageView');
+  const orig=window.fbq;
+  window.fbq=function(a,b){const r=[].slice.call(arguments,2);
+    if(a==='track'&&b!=='PageView')return orig.apply(this,['trackCustom',b+'Simulador'].concat(r));
+    return orig.apply(this,arguments)};
+})();
+/* Rastreio BSL (Simulador): visitante, anúncio, etapas do quiz, escolhas, scroll, tempo e cliques.
+   Envia eventos para a planilha (Apps Script) e eventos-chave para o Meta Pixel. */
+(()=>{
+const TRK = 'https://script.google.com/macros/s/AKfycbyDAGfg_WeW3i5JY9XMjlaIfyDHrEaqHDJRrfHUFiYq59LtfjGwUXRrvdJABcC-_oJI9Q/exec'; // URL do app da web do Apps Script (termina em /exec)
+const PAGE = 'simulador';
+
+const ls={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const ss={g:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
+const rid=n=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<n;i++)s+=a[Math.floor(Math.random()*a.length)];return s};
+
+// Visitante (fica no aparelho) e sessão (cada visita)
+let vid=ls.g('bsl_vid');if(!vid){vid=rid(6);ls.s('bsl_vid',vid)}
+let sid=ss.g('bsl_sid');const novaSessao=!sid;if(!sid){sid=rid(8);ss.s('bsl_sid',sid)}
+
+// Origem: parâmetros do anúncio. Guarda a primeira origem da sessão.
+const q=new URLSearchParams(location.search);
+let src=null;try{src=JSON.parse(ss.g('bsl_src')||'null')}catch(e){}
+if(!src||q.get('utm_source')){
+  src={s:q.get('utm_source')||(document.referrer&&!document.referrer.includes(location.host)?new URL(document.referrer).hostname:'direto'),
+       c:q.get('utm_campaign')||'',t:q.get('utm_term')||'',a:q.get('utm_content')||'',id:q.get('ad_id')||'',
+       pl:q.get('utm_placement')||'',fb:q.get('fbclid')?1:0};
+  ss.s('bsl_src',JSON.stringify(src));
+}
+const disp=/iPhone|Android.+Mobile|Mobile/i.test(navigator.userAgent)?'celular':(/iPad|Tablet|Android/i.test(navigator.userAgent)?'tablet':'computador');
+const t0=Date.now();let ativo=0,ultimo=Date.now(),visivel=!document.hidden;
+const tempoAtivo=()=>Math.round((ativo+(visivel?Date.now()-ultimo:0))/1000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){ativo+=Date.now()-ultimo;visivel=false;evt('pausa','',tempoAtivo());flush(true)}else{ultimo=Date.now();visivel=true}});
+
+// Fila de envio
+let fila=[];
+function evt(e,etapa='',valor=''){
+  fila.push([Date.now(),vid,sid,PAGE,e,etapa,String(valor).slice(0,120),src.s,src.c,src.t,src.a,src.id,src.pl,disp,tempoAtivo()]);
+  if(fila.length>=8)flush();
+}
+function flush(fim){
+  if(!fila.length||!TRK.startsWith('http'))return;
+  const body=JSON.stringify(fila);fila=[];
+  if(fim&&navigator.sendBeacon){navigator.sendBeacon(TRK,new Blob([body],{type:'text/plain'}));return}
+  fetch(TRK,{method:'POST',body,headers:{'Content-Type':'text/plain'},keepalive:true,mode:'no-cors'}).catch(()=>{});
+}
+setInterval(()=>flush(),5000);
+addEventListener('pagehide',()=>{evt('saida',maxEtapa,`scroll ${maxScroll}%`);flush(true)});
+let maxEtapa='',maxScroll=0;
+
+const px=(n,p)=>{try{if(window.fbq)fbq('trackCustom',n,Object.assign({anuncio:src.a,campanha:src.c},p||{}))}catch(e){}};
+
+// 1) Entrada
+evt(novaSessao?'entrou':'recarregou','',document.referrer?new URL(document.referrer).hostname:'');
+
+// 2) Etapas do simulador (cada tela conta uma vez)
+const NOMES=['01 Início','02 Onde vai usar','03 Tipo de projeto','04 Tamanho','05 Distância','06 Necessidade','07 Formulário','08 Resultado'];
+const steps=[...document.querySelectorAll('section.step')];
+const vistas=new Set();
+function marcar(){const i=steps.findIndex(s=>s.classList.contains('on'));if(i<0)return;const n=NOMES[i]||('Tela '+(i+1));
+  if(vistas.has(n))return;vistas.add(n);if(n>maxEtapa)maxEtapa=n;evt('etapa',n,Math.round((i+1)/steps.length*100)+'%');
+  if(i===1)px('IniciouSimulacao');if(i===6)px('ChegouFormulario');
+  if(i===7){evt('enviou_form');flush()}}
+const mo=new MutationObserver(marcar);steps.forEach(s=>mo.observe(s,{attributes:true,attributeFilter:['class']}));marcar();
+
+// 3) Escolhas feitas no quiz (finalidade, projeto, necessidade)
+document.addEventListener('click',e=>{const b=e.target.closest('#opts .opt,#cens button,#cens .cen,#necs .opt');if(!b)return;
+  const t=(b.querySelector('b')||b).textContent.trim();const onde=b.closest('#opts')?'finalidade':b.closest('#necs')?'necessidade':'projeto';evt('escolha',onde,t)},true);
+
+// 4) Rolagem e tempo ativo
+const marcos=[25,50,75,90];
+addEventListener('scroll',()=>{const h=document.documentElement;const p=Math.round((h.scrollTop+innerHeight)/h.scrollHeight*100);
+  if(p>maxScroll){maxScroll=Math.min(100,p);marcos.forEach(m=>{if(maxScroll>=m&&!marcos['f'+m]){marcos['f'+m]=1;evt('scroll','',m+'%')}})}},{passive:true});
+[10,30,60,120,300].forEach(s=>{const chk=setInterval(()=>{if(tempoAtivo()>=s){clearInterval(chk);evt('tempo','',s+'s');if(s===60)px('Engajou60s')}},1000)});
+
+// 5) Cliques no WhatsApp (com o código do visitante na mensagem) e no grupo
+document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;
+  if(a.href.includes('wa.me')){
+    try{const u=new URL(a.href);const t=u.searchParams.get('text')||'';if(!t.includes('cód.')){u.searchParams.set('text',t+` (cód. ${vid})`);a.href=u.toString()}}catch(_){}
+    evt('clique_whats',a.id==='kauan'?'capa':'resultado',a.textContent.trim());flush(true);
+  } else if(a.href.includes('chat.whatsapp.com')){evt('clique_grupo','',a.textContent.trim());flush(true)}
+},true);
+// Visualização em 3D/AR no espaço do cliente
+const arv=document.getElementById('arv');
+if(arv)new MutationObserver(()=>{if(!arv.hidden&&!arv.dataset.trk){arv.dataset.trk=1;evt('abriu_3d');px('Abriu3D')}else if(arv.hidden)delete arv.dataset.trk}).observe(arv,{attributes:true,attributeFilter:['hidden']});
+const arGo=document.getElementById('arGo');if(arGo)arGo.addEventListener('click',()=>{evt('abriu_ar_celular');flush()});
+const redo=document.getElementById('redo');if(redo)redo.addEventListener('click',()=>evt('refez_quiz'));
+})();
