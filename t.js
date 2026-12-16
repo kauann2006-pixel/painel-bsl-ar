@@ -3,13 +3,14 @@
    A LP do totem usa outro Pixel (FORMULARIO PX), então não mistura. */
 (function(){
   if(window.fbq) return; // o próprio site já carregou um Pixel
-  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  // A troca de nome fica DENTRO da função oficial. Não trocar window.fbq por outra função: o arquivo do Meta
+  // precisa achar a fila (queue) nela, senão os eventos ficam parados e nada chega ao Pixel.
+  const nome=a=>{a=[].slice.call(a);
+    if(a[0]==='track'&&a[1]==='Lead'&&window.__bslRepete){a[0]='trackCustom';a[1]='NovaSimulacaoSimulador'} // mesma pessoa simulando de novo não conta como lead novo
+    else if(a[0]==='track'&&a[1]!=='PageView'&&a[1]!=='Lead'){a[0]='trackCustom';a[1]+='Simulador'}
+    return a};
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){const a=nome(arguments);n.callMethod?n.callMethod.apply(n,a):n.queue.push(a)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
   fbq('init','2350912185695273');fbq('track','PageView');
-  const orig=window.fbq;
-  window.fbq=function(a,b){const r=[].slice.call(arguments,2);
-    if(a==='track'&&b==='Lead'&&window.__bslRepete)return orig.apply(this,['trackCustom','NovaSimulacaoSimulador'].concat(r)); // mesma pessoa simulando de novo não conta como lead novo
-    if(a==='track'&&b!=='PageView'&&b!=='Lead')return orig.apply(this,['trackCustom',b+'Simulador'].concat(r));
-    return orig.apply(this,arguments)};
 })();
 /* Rastreio BSL (Simulador): visitante, anúncio, etapas do quiz, escolhas, scroll, tempo e cliques.
    Envia eventos para a planilha (Apps Script) e eventos-chave para o Meta Pixel. */
