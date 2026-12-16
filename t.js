@@ -1,14 +1,14 @@
-/* Pixel do Meta do simulador (FORMULARIO PX, o mesmo da LP do totem).
-   Todos os eventos do simulador saem com nome próprio (LeadSimulador, ContactSimulador...)
-   para não se misturar com o "Lead" da LP do totem. Só o PageView fica padrão. */
+/* Pixel do Meta do simulador (SIMULADOR BSL LIGHT, só do simulador).
+   O cadastro sai como Lead padrão (é o que as campanhas otimizam); os outros saem com nome próprio (ContactSimulador...).
+   A LP do totem usa outro Pixel (FORMULARIO PX), então não mistura. */
 (function(){
   if(window.fbq) return; // o próprio site já carregou um Pixel
   !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
-  fbq('init','1413247077285985');fbq('track','PageView');
+  fbq('init','2350912185695273');fbq('track','PageView');
   const orig=window.fbq;
   window.fbq=function(a,b){const r=[].slice.call(arguments,2);
     if(a==='track'&&b==='Lead'&&window.__bslRepete)return orig.apply(this,['trackCustom','NovaSimulacaoSimulador'].concat(r)); // mesma pessoa simulando de novo não conta como lead novo
-    if(a==='track'&&b!=='PageView')return orig.apply(this,['trackCustom',b+'Simulador'].concat(r));
+    if(a==='track'&&b!=='PageView'&&b!=='Lead')return orig.apply(this,['trackCustom',b+'Simulador'].concat(r));
     return orig.apply(this,arguments)};
 })();
 /* Rastreio BSL (Simulador): visitante, anúncio, etapas do quiz, escolhas, scroll, tempo e cliques.

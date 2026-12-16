@@ -26,4 +26,4 @@ Obs. (16/12): a regra do Samsung topo de linha foi aplicada no site publicado pe
 
 
 ## Lembrar o WhatsApp (16/12)
-Depois que a pessoa coloca WhatsApp e nome uma vez, as próximas simulações no mesmo aparelho vão direto para o resultado. Cada simulação continua indo para a planilha dos leads (todas as tentativas ficam salvas). No resultado aparece "Não é você? Trocar WhatsApp". No Pixel, só a primeira conta como LeadSimulador; as seguintes viram NovaSimulacaoSimulador. No site publicado isso está no `lembrar.js`; no código legível, em `fonte/index.html` (LEMBRAR).
+Depois que a pessoa coloca WhatsApp e nome uma vez, as próximas simulações no mesmo aparelho vão direto para o resultado. Cada simulação continua indo para a planilha dos leads (todas as tentativas ficam salvas). No resultado aparece "Não é você? Trocar WhatsApp". No Pixel, só a primeira conta como Lead; as seguintes viram NovaSimulacaoSimulador. No site publicado isso está no `lembrar.js`; no código legível, em `fonte/index.html` (LEMBRAR).
