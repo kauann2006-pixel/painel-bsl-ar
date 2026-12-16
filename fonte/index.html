@@ -18,6 +18,9 @@ window.BSL_CONFIG = {
   PIXEL_ID:  ''   // ID do Pixel do Meta (só números). Vazio = sem pixel
 };
 /* ======================================== */
+// Primeiro acesso: pula a capa e abre direto na primeira pergunta. A capa só aparece quando a pessoa fecha e abre o site de novo.
+(function(){ var novo=true; try{ novo=!localStorage.getItem('bslVisto')||!!sessionStorage.getItem('bslNovo'); localStorage.setItem('bslVisto','1'); if(novo) sessionStorage.setItem('bslNovo','1'); }catch(e){}
+  window.BSL_DIRETO=novo; if(novo) document.documentElement.classList.add('direto'); })();
 (function(){ var id=window.BSL_CONFIG.PIXEL_ID; if(!id) return;
   !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
   fbq('init',id); fbq('track','PageView');
@@ -177,7 +180,14 @@ form{display:grid;gap:14px;max-width:460px}
 .cta .btn.ghost{border:1.5px solid var(--line)}
 .rfoot .note{margin:0;font-size:12px}.rfoot .btn.link{min-height:36px;font-size:13px}
 .res6 .btn.wa{min-height:48px}
+/* eventos */
+.evm{text-align:center;margin:18px 0 6px}.evm b{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:clamp(48px,15vw,76px);line-height:1;color:var(--redt);white-space:nowrap}
+.evl{margin:14px 0 8px;font-weight:600;font-size:15px}
+.evo{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}.evo .opt{justify-content:center;text-align:center}
+.btn:disabled{opacity:.35;cursor:default}
+.evc{margin-top:18px}
 /* capa */
+.direto #s0{display:none}
 .hero{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:center;padding:max(40px,8vh) max(20px,5vw) max(20px,env(safe-area-inset-bottom,0px));
   background:radial-gradient(ellipse at 50% 30%,#3a0b0f,#0a0a0b 70%)}
 .hc{display:flex;flex-direction:column;align-items:center;text-align:center}
@@ -419,6 +429,44 @@ label[for=ms],label[for=d]{display:none!important}
     <div class="cta" id="cta"></div>
     <div class="rfoot"><button class="btn link" id="redo">Refazer o quiz</button></div>
   </section>
+
+  <!-- Eventos / locadora: caminho curto, sem 3D e sem estimativa de valor -->
+  <section class="step" id="e1">
+    <h2>Quantos metros de painel você precisa?</h2>
+    <p class="sub">Arraste para escolher a metragem total.</p>
+    <div class="evm"><b id="evM"></b></div>
+    <div class="row"><button type="button" class="pm" data-ev="-1" aria-label="Diminuir metragem">−</button><input type="range" id="evR" min="3" max="90" step="3" aria-label="Metragem total do painel"><button type="button" class="pm" data-ev="1" aria-label="Aumentar metragem">+</button></div>
+    <div class="nav"><button class="btn ghost" data-go="1">Voltar</button><button class="btn" data-go="9">Confirmar metragem</button></div>
+  </section>
+
+  <section class="step" id="e2">
+    <h2>Qual modelo você precisa?</h2>
+    <p class="evl">Onde vai usar</p>
+    <div class="evo" data-k="amb"><button type="button" class="opt" data-v="Indoor"><b>Indoor</b></button><button type="button" class="opt" data-v="Outdoor"><b>Outdoor</b></button></div>
+    <p class="evl">Modelo</p>
+    <div class="evo" data-k="mod"><button type="button" class="opt" data-v="P3.9"><b>P3.9</b></button><button type="button" class="opt" data-v="P2.9"><b>P2.9</b></button><button type="button" class="opt" data-v="Tanto faz"><b>Tanto faz</b></button></div>
+    <div class="nav"><button class="btn ghost" data-go="8">Voltar</button><button class="btn" id="evOk" disabled>Continuar</button></div>
+  </section>
+
+  <section class="step" id="e3">
+    <h2>Para quem a gente manda o orçamento?</h2>
+    <p class="sub">Digite seu WhatsApp e seu primeiro nome.</p>
+    <form id="evF" novalidate>
+      <div class="inp"><label for="evTel">Seu WhatsApp</label><input id="evTel" type="tel" inputmode="numeric" autocomplete="tel" placeholder="(49) 99999-9999"></div>
+      <div class="inp"><label for="evNome">Seu primeiro nome</label><input id="evNome" autocomplete="given-name" placeholder="Seu nome"></div>
+      <p class="err" id="evErr"></p>
+      <button class="btn" type="submit">Continuar</button>
+    </form>
+    <div class="nav"><button class="btn ghost" data-go="9">Voltar</button></div>
+  </section>
+
+  <section class="step" id="e4">
+    <h2 id="evT"></h2>
+    <p class="sub">Agora é só chamar o Kauan no WhatsApp para receber o seu orçamento.</p>
+    <div class="spec" id="evS"></div>
+    <div class="cta evc" id="evC"></div>
+    <div class="rfoot"><button class="btn link" id="evRedo">Refazer</button></div>
+  </section>
 </div>
 
 <div class="arv" id="arv" hidden role="dialog" aria-modal="true" aria-labelledby="arT">
@@ -511,12 +559,14 @@ const USOS = [
   {id:'igreja', t:'Igrejas',s:'Palco, telão, auditório',amb:'in',d:10}
 ];
 const ICON = {
+  evento:'<path d="M6 50V8h60v42M6 8l6 6M66 8l-6 6" fill="none" stroke="currentColor" stroke-width="2" opacity=".5"/><rect x="16" y="15" width="40" height="23" rx="2" fill="var(--acc)"/><rect x="12" y="44" width="48" height="6" fill="currentColor" opacity=".4"/>',
   pub_out:'<rect x="4" y="50" width="64" height="2" fill="currentColor" opacity=".4"/><rect x="34" y="28" width="4" height="22" fill="currentColor" opacity=".6"/><rect x="18" y="6" width="36" height="22" rx="2" fill="var(--acc)"/><rect x="21" y="9" width="30" height="16" fill="#fff" opacity=".25"/>',
   pub_in:'<rect x="6" y="8" width="60" height="42" rx="3" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="2"/><path d="M6 16h60" stroke="currentColor" stroke-opacity=".4" stroke-width="2"/><rect x="14" y="22" width="20" height="26" rx="2" fill="var(--acc)"/><rect x="40" y="36" width="20" height="12" fill="currentColor" opacity=".3"/>',
   res_in:'<rect x="16" y="6" width="40" height="22" rx="2" fill="var(--acc)"/><rect x="10" y="38" width="52" height="10" rx="4" fill="currentColor" opacity=".35"/><rect x="8" y="34" width="8" height="16" rx="3" fill="currentColor" opacity=".5"/><rect x="56" y="34" width="8" height="16" rx="3" fill="currentColor" opacity=".5"/>',
   res_out:'<rect x="8" y="4" width="34" height="20" rx="2" fill="var(--acc)"/><rect x="4" y="38" width="64" height="12" rx="2" fill="#3fb6e0" opacity=".7"/><path d="M8 44q6-4 12 0t12 0 12 0 12 0 12 0" stroke="#fff" stroke-width="2" fill="none" opacity=".8"/><path d="M50 34l12-10" stroke="currentColor" stroke-opacity=".5" stroke-width="3"/>',
   igreja:'<path d="M10 50V22l26-14 26 14v28z" fill="currentColor" opacity=".15"/><path d="M36 2v10M32 6h8" stroke="currentColor" stroke-width="2" opacity=".6"/><rect x="20" y="22" width="32" height="18" rx="2" fill="var(--acc)"/><rect x="8" y="44" width="56" height="6" fill="currentColor" opacity=".4"/>'
 };
+const EVENTO = {t:'Eventos / Locadora',s:'Shows, festas, locação de painel'}; // última opção da primeira pergunta
 // ilustrações dos cartões da etapa 2 (substituídas pela foto quando houver)
 const THUMB = {
   totem:'<rect width="160" height="110" fill="#cfe6f7"/><rect y="92" width="160" height="18" fill="#b9bfc7"/><rect x="76" y="56" width="8" height="38" fill="#6b7078"/><rect x="44" y="18" width="72" height="42" rx="2" fill="#111"/><rect x="46" y="20" width="68" height="38" fill="url(#ledg)"/>',
@@ -575,7 +625,7 @@ function go(n){
   if(n===3&&!st.custom) window.cbT=setTimeout(()=>{ if(!st.custom&&$('s3').classList.contains('on')) $('cbub').hidden=false; },10000); // 10 s sem achar a medida: oferece digitar
   document.querySelectorAll('.step').forEach((s,i)=>s.classList.toggle('on',i===n));
   $('prog').hidden = n===0;
-  const k=Math.min(n,5);
+  const k=n>7?Math.min(n-6,5):Math.min(n,5);
   [...$('prog').children].forEach((b,i)=>b.classList.toggle('on',i<k));
   if(n===2) renderCens();
   [v3,V2].forEach(V=>{clearTimeout(V.fabT); V.fab.classList.remove('show');});
@@ -588,9 +638,10 @@ function go(n){
 }
 let ldTimers=[];
 
-$('opts').innerHTML = USOS.map(u=>`<button class="opt" data-u="${u.id}"><svg viewBox="0 0 72 56" aria-hidden="true">${ICON[u.id]}</svg><span><b>${u.t}</b><small>${u.s}</small></span></button>`).join('');
+$('opts').innerHTML = [...USOS,{id:'evento',...EVENTO}].map(u=>`<button class="opt" data-u="${u.id}"><svg viewBox="0 0 72 56" aria-hidden="true">${ICON[u.id]}</svg><span><b>${u.t}</b><small>${u.s}</small></span></button>`).join('');
 $('opts').addEventListener('click',e=>{
   const b=e.target.closest('.opt'); if(!b) return;
+  if(b.dataset.u==='evento'){ ev.amb=ev.mod=''; $('evOk').disabled=true; document.querySelectorAll('.opt').forEach(o=>o.classList.toggle('sel',o===b)); go(8); return; }
   if(st.uso!==b.dataset.u){ st.uso=b.dataset.u; st.cen=null; st.d=uso().d; }
   document.querySelectorAll('.opt').forEach(o=>o.classList.toggle('sel',o===b));
   go(2);
@@ -648,7 +699,7 @@ $('toCustom').addEventListener('click',()=>{ clearTimeout(window.cbT); $('cbub')
 $('toStd').addEventListener('click',()=>{ st.custom=false; const L=cen().pre; let bi=0; L.forEach(([a,h],i)=>{ if(Math.abs(a-st.w)+Math.abs(h-st.h)<Math.abs(L[bi][0]-st.w)+Math.abs(L[bi][1]-st.h)) bi=i; }); st.si=bi; [st.w,st.h]=L[bi]; hapt(); syncSize(); });
 $('ms').addEventListener('input',e=>{ const i=+e.target.value; if(i!==st.si){ st.si=i; [st.w,st.h]=cen().pre[i]; hapt(); } moving(v3); syncSize(); });
 $('d').addEventListener('input',e=>{const v=+e.target.value; if(v!==st.d){st.d=v; hapt();} moving(V2); updDist();});
-document.querySelectorAll('.pm').forEach(b=>b.addEventListener('click',()=>{
+document.querySelectorAll('.pm[data-t]').forEach(b=>b.addEventListener('click',()=>{
   const t=b.dataset.t, inp=$(t), dd=+b.dataset.d;
   if(t==='d'){ const v=Math.min(+inp.max,Math.max(+inp.min,st.d+dd)); if(v!==st.d){st.d=v; hapt();} updDist(); return; }
   const m=mods()[t==='w'?0:1], v=snap(Math.min(+inp.max,Math.max(1,Math.round(st[t]/m)+dd))*m); if(v!==st[t]){st[t]=v; norm(t); hapt();} syncSize();
@@ -971,13 +1022,13 @@ function updDist(){
 }
 
 /* ---- lead / resultado ---- */
-$('tel').addEventListener('input',e=>{
+['tel','evTel'].forEach(id=>$(id).addEventListener('input',e=>{
   const d=e.target.value.replace(/\D/g,'').slice(0,11);
   let v=d;
   if(d.length>2) v='('+d.slice(0,2)+') '+d.slice(2);
   if(d.length>7) v='('+d.slice(0,2)+') '+d.slice(2,d.length-4)+'-'+d.slice(-4);
   e.target.value=v;
-});
+}));
 $('lead').addEventListener('submit',e=>{
   e.preventDefault();
   if($('fNome').hidden){
@@ -998,7 +1049,8 @@ const LEMBRAR={K:'bslLead',
   ler(){ try{ const d=JSON.parse(localStorage.getItem(this.K)||'null'); return d&&String(d.tel||'').replace(/\D/g,'').length>=10&&d.nome?d:null; }catch(e){ return null; } },
   salvar(){ try{ localStorage.setItem(this.K,JSON.stringify({tel:st.tel,nome:st.nome})); }catch(e){} },
   apagar(){ try{ localStorage.removeItem(this.K); }catch(e){} },
-  pular(){ const d=this.ler(); if(!d) return false; st.tel=d.tel; st.nome=d.nome; resultado(); enviarLead(); go(7); return true; },
+  repete(f){ window.__bslRepete=true; try{ f(); }finally{ window.__bslRepete=false; } }, // mesma pessoa de novo: o t.js não conta como Lead novo no Pixel
+  pular(){ const d=this.ler(); if(!d) return false; st.tel=d.tel; st.nome=d.nome; resultado(); this.repete(enviarLead); go(7); return true; },
   botao(){ const f=$('s6').querySelector('.rfoot'); if(!f||!this.ler()||$('trocaWa')) return;
     f.insertAdjacentHTML('beforeend','<button type="button" class="btn link" id="trocaWa">Não é você? Trocar WhatsApp</button>');
     $('trocaWa').addEventListener('click',()=>{ this.apagar(); $('trocaWa').remove(); }); }
@@ -1082,6 +1134,36 @@ function renderCTA0(grupo){
 }
 $('kauan').href='https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent('Olá, Kauan! Vim pelo site e gostaria de um orçamento.');
 $('redo').addEventListener('click',()=>{st.uso=null;st.cen=null;document.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));go(1);});
+/* ---- eventos / locadora ---- */
+const ev={m:12,amb:'',mod:''};
+const evMet=()=>ev.m+' m²'+(ev.m>=90?' ou mais':'');
+function evSync(){ $('evR').value=ev.m; setP($('evR')); $('evM').textContent=ev.m+(ev.m>=90?'+':'')+' m²'; }
+$('evR').addEventListener('input',e=>{ const v=+e.target.value; if(v!==ev.m){ ev.m=v; hapt(); } evSync(); });
+document.querySelectorAll('.pm[data-ev]').forEach(b=>b.addEventListener('click',()=>{ const v=Math.min(90,Math.max(3,ev.m+3*b.dataset.ev)); if(v!==ev.m){ ev.m=v; hapt(); } evSync(); }));
+document.querySelectorAll('.evo').forEach(g=>g.addEventListener('click',e=>{ const b=e.target.closest('.opt'); if(!b) return;
+  ev[g.dataset.k]=b.dataset.v; g.querySelectorAll('.opt').forEach(o=>o.classList.toggle('sel',o===b)); $('evOk').disabled=!(ev.amb&&ev.mod); }));
+function evFim(){
+  $('evT').textContent='Tudo certo, '+st.nome+'!';
+  $('evS').innerHTML=[['Finalidade',EVENTO.t,'w2'],['Metragem',evMet(),'w2'],['Modelo',ev.mod+' · '+ev.amb,'w2']].map(([a,b,k])=>`<div class="${k}"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('');
+  const msg=`Olá, Kauan! Vim pelo site e gostaria de um orçamento.\n\nFinalidade: ${EVENTO.t}\nMetragem: ${evMet()}\nUso: ${ev.amb}\nModelo: ${ev.mod}`;
+  $('evC').innerHTML=`<a class="btn wa" href="${esc('https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(msg))}" target="_blank" rel="noopener">${WA_SVG}Chamar no WhatsApp</a>`;
+  go(11);
+}
+function evLead(){
+  const dados={nome:st.nome, whatsapp:st.tel, necessidade:'', finalidade:EVENTO.t, projeto:ev.amb, medida:evMet(), area:String(ev.m), distancia:'', modelo:ev.mod, resolucao:'', valorMin:'', valorMax:'', origem:origem()};
+  px('Lead',{content_name:EVENTO.t});
+  if(!CFG.SHEET_URL) return;
+  try{ fetch(CFG.SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(dados),keepalive:true}); }catch(e){}
+}
+$('evOk').addEventListener('click',()=>{ const d=LEMBRAR.ler(); if(!d){ go(10); return; } st.tel=d.tel; st.nome=d.nome; LEMBRAR.repete(evLead); evFim(); });
+$('evF').addEventListener('submit',e=>{ e.preventDefault();
+  const nome=$('evNome').value.trim().split(/\s+/)[0]||'';
+  if($('evTel').value.replace(/\D/g,'').length<10){ $('evErr').textContent='Digite um WhatsApp com DDD.'; $('evTel').focus(); return; }
+  if(nome.length<2){ $('evErr').textContent='Digite seu primeiro nome.'; $('evNome').focus(); return; }
+  $('evErr').textContent=''; st.tel=$('evTel').value; st.nome=nome.charAt(0).toUpperCase()+nome.slice(1);
+  LEMBRAR.salvar(); evLead(); evFim(); });
+$('evRedo').addEventListener('click',()=>$('redo').click());
+evSync();
 const PHONE=(inner,extra='')=>`<g ${extra}><rect x="78" y="10" width="84" height="156" rx="15" fill="#17171a" stroke="#ececef" stroke-width="3"/><rect x="85" y="22" width="70" height="128" rx="6" fill="#0d0d0f"/><rect x="108" y="14" width="24" height="4" rx="2" fill="#2a2a2f"/><g>${inner}</g></g>`;
 const FLOOR=`<path d="M85 150 L100 104 H140 L155 150Z" fill="#141417"/><path d="M92 128H148M96 116H144M110 104L104 150M130 104L136 150M120 104V150" stroke="#2a2a2f" stroke-width="1"/>`;
 const PANEL=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#000" stroke="#e3262d" stroke-width="1.5"/><rect x="${x+w*0.12}" y="${y+h*0.25}" width="${h*0.5}" height="${h*0.5}" fill="#e3262d" transform="rotate(-12 ${x+w*0.12+h*0.25} ${y+h*0.5})"/><rect x="${x+w*0.45}" y="${y+h*0.32}" width="${w*0.42}" height="${h*0.14}" fill="#ececef"/><rect x="${x+w*0.45}" y="${y+h*0.56}" width="${w*0.3}" height="${h*0.08}" fill="#ffb3b5"/>`;
@@ -1346,6 +1428,7 @@ function showFail(){
 }
 $('copyLink').addEventListener('click',async e=>{ const b=e.currentTarget, u=stateURL(); try{ await navigator.clipboard.writeText(u); b.textContent='Link copiado! Cole no navegador.'; }catch(err){ b.textContent=u; } });
 $('redo').addEventListener('click',()=>{ xp=false; $('s6').classList.remove('xp'); const x=$('xsz'); if(x) x.remove(); });
+if(window.BSL_DIRETO) go(1);
 // chegou no Safari/Chrome vindo do Instagram (ou voltou do visualizador do Google sem abrir): retoma o orçamento
 { const p=new URLSearchParams(location.search), raw=p.get('v3d');
   // link pronto para mandar a cliente: ?medida=7x3 abre direto o resultado com a régua de medidas

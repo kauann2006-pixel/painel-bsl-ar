@@ -22,8 +22,12 @@ No topo do index.html: `SHEET_URL` (planilha dos leads) e `PIXEL_ID` (Pixel do M
 O `index.html` da raiz é gerado e vem embaralhado (difícil de ler e copiar). O código legível fica em `fonte/index.html`, que não vai para o site (`.vercelignore`).
 Para mudar algo: edite `fonte/index.html` e rode `node fonte/gerar.mjs` (precisa de `npm i javascript-obfuscator`).
 
-Obs. (16/12): a regra do Samsung topo de linha foi aplicada no site publicado pelo `ar-gate.js` (roda antes do código embaralhado, que agora fica em `<script type="text/x-bsl" id="bsl-main">`). A mesma regra já está no `fonte/index.html` (SAMSUNG_TOPO). Ao gerar o site de novo pelo gerar.mjs, o `ar-gate.js` deixa de ser necessário; só confirme que o `<script src="t.js">` (rastreio) continua no fim da página.
-
+Obs.: o site foi gerado de novo em 16/12. `ar-gate.js` e `lembrar.js` não são mais usados (as regras estão no `fonte/index.html`). O `<script src="t.js">` (rastreio) precisa continuar no fim da página.
 
 ## Lembrar o WhatsApp (16/12)
-Depois que a pessoa coloca WhatsApp e nome uma vez, as próximas simulações no mesmo aparelho vão direto para o resultado. Cada simulação continua indo para a planilha dos leads (todas as tentativas ficam salvas). No resultado aparece "Não é você? Trocar WhatsApp". No Pixel, só a primeira conta como Lead; as seguintes viram NovaSimulacaoSimulador. No site publicado isso está no `lembrar.js`; no código legível, em `fonte/index.html` (LEMBRAR).
+Depois que a pessoa coloca WhatsApp e nome uma vez, as próximas simulações no mesmo aparelho vão direto para o resultado. Cada simulação continua indo para a planilha dos leads (todas as tentativas ficam salvas). No resultado aparece "Não é você? Trocar WhatsApp". No Pixel, só a primeira conta como Lead; as seguintes viram NovaSimulacaoSimulador. No código: `fonte/index.html` (LEMBRAR).
+
+## Primeiro acesso e Eventos / Locadora (16/12)
+- No primeiro acesso a capa não aparece: o site abre na primeira pergunta. A capa só aparece quando a pessoa fecha e abre de novo (`bslVisto` no aparelho).
+- No Pixel, `IniciouSimulacao` conta quando a pessoa responde a primeira pergunta (antes era ao sair da capa).
+- "Eventos / Locadora" é um caminho curto: metragem (3 a 90 m², de 3 em 3), indoor/outdoor, P3.9/P2.9/tanto faz, WhatsApp e nome, botão do WhatsApp. Sem 3D e sem valor. No rastreio, as telas usam os nomes 04 Tamanho, 06 Necessidade, 07 Formulário e 08 Resultado.

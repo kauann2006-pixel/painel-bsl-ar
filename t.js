@@ -62,13 +62,15 @@ const px=(n,p)=>{try{if(window.fbq)fbq('trackCustom',n,Object.assign({anuncio:sr
 evt(novaSessao?'entrou':'recarregou','',document.referrer?new URL(document.referrer).hostname:'');
 
 // 2) Etapas do simulador (cada tela conta uma vez)
-const NOMES=['01 Início','02 Onde vai usar','03 Tipo de projeto','04 Tamanho','05 Distância','06 Necessidade','07 Formulário','08 Resultado'];
-const steps=[...document.querySelectorAll('section.step')];
+const NOMES=['01 Início','02 Onde vai usar','03 Tipo de projeto','04 Tamanho','05 Distância','06 Necessidade','07 Formulário','08 Resultado',
+  '04 Tamanho','06 Necessidade','07 Formulário','08 Resultado']; // as 4 últimas telas são do caminho Eventos / Locadora (metragem, modelo, contato, WhatsApp)
+const steps=[...document.querySelectorAll('section.step')];const TOTAL=8;
 const vistas=new Set();
 function marcar(){const i=steps.findIndex(s=>s.classList.contains('on'));if(i<0)return;const n=NOMES[i]||('Tela '+(i+1));
-  if(vistas.has(n))return;vistas.add(n);if(n>maxEtapa)maxEtapa=n;evt('etapa',n,Math.round((i+1)/steps.length*100)+'%');
-  if(i===1)px('IniciouSimulacao');if(i===6)px('ChegouFormulario');
-  if(i===7){evt('enviou_form');flush()}}
+  if(vistas.has(n))return;vistas.add(n);if(n>maxEtapa)maxEtapa=n;evt('etapa',n,Math.round(parseInt(n)/TOTAL*100)+'%');
+  // o primeiro acesso já abre na tela 02: só conta como "iniciou" quem responde a primeira pergunta
+  if(i===2||i===8)px('IniciouSimulacao');if(i===6||i===10)px('ChegouFormulario');
+  if(i===7||i===11){evt('enviou_form');flush()}}
 const mo=new MutationObserver(marcar);steps.forEach(s=>mo.observe(s,{attributes:true,attributeFilter:['class']}));marcar();
 
 // 3) Escolhas feitas no quiz (finalidade, projeto, necessidade)
