@@ -4,7 +4,8 @@ Cópia do simulador de orçamento (bsl-light.vercel.app) com uma diferença: na 
 
 - **iPhone (Safari):** abre o AR do próprio iPhone. Dentro do Instagram/Facebook, a página tenta abrir no Safari sozinha; se não der, mostra como fazer (⋯ → Abrir no navegador externo).
 - **Android:** abre o visualizador AR do Google (o mesmo que lojas usam). Dentro do Instagram, se não abrir, mostra o botão "Abrir no Chrome".
-- **Celular antigo ou computador:** aparece só o botão do WhatsApp, com um aviso.
+- **Android:** o 3D só aparece em **Samsung topo de linha** (Galaxy S20 em diante, S FE, Ultra, Note 10/20, Z Fold/Flip). Outros Android (Motorola, Xiaomi, Samsung linha A/M etc.) veem só o botão do WhatsApp, sem aviso.
+- **Computador:** aparece só o botão do WhatsApp, com o aviso para abrir no celular.
 - Depois de ver no espaço, o resultado vira **"Gostou dessa medida? Tente outras."** com régua de largura e altura (de 50 em 50 cm, até 18 m²; largura até 8 m, altura até 4 m).
 
 ## Arquivos 3D
@@ -20,3 +21,5 @@ No topo do index.html: `SHEET_URL` (planilha dos leads) e `PIXEL_ID` (Pixel do M
 ## Código
 O `index.html` da raiz é gerado e vem embaralhado (difícil de ler e copiar). O código legível fica em `fonte/index.html`, que não vai para o site (`.vercelignore`).
 Para mudar algo: edite `fonte/index.html` e rode `node fonte/gerar.mjs` (precisa de `npm i javascript-obfuscator`).
+
+Obs. (16/12): a regra do Samsung topo de linha foi aplicada no site publicado pelo `ar-gate.js` (roda antes do código embaralhado, que agora fica em `<script type="text/x-bsl" id="bsl-main">`). A mesma regra já está no `fonte/index.html` (SAMSUNG_TOPO). Ao gerar o site de novo pelo gerar.mjs, o `ar-gate.js` deixa de ser necessário; só confirme que o `<script src="t.js">` (rastreio) continua no fim da página.

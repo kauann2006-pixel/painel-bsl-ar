@@ -1081,13 +1081,16 @@ const UA=navigator.userAgent;
 const IS_IOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const IS_AND=/Android/i.test(UA);
 const IAB=/Instagram|FBAN|FBAV|FBIOS|FB_IAB|FB4A|Barcelona|musical_ly|BytedanceWebview|TikTok|LinkedInApp|Snapchat|Pinterest|MicroMessenger|Line\/|; wv\)/.test(UA);
+// AR no Android só para Samsung topo de linha: Galaxy S20 em diante (S, S FE, S Ultra), Note 10/20 e Z Fold/Flip
+const SAMSUNG_TOPO=m=>/SM-(S9\d\d|G9[89]\d|N9[78]\d|F[79]\d\d)/i.test(m||'');
+let MODELO=(UA.match(/SM-[A-Z0-9]+/i)||[''])[0];
 function arMode(){ // ql = AR do iPhone (Safari) · ios-hand = iPhone fora do Safari · sv = Android (visualizador AR do Google) · old · desk
   if(IS_IOS){ const v=+((UA.match(/OS (\d+)_/)||[])[1]||99); if(v<13) return 'old';
     let ql=false; try{ ql=document.createElement('a').relList.supports('ar'); }catch(e){}
     return (ql&&!IAB)?'ql':'ios-hand'; }
   if(IS_AND){ const v=+((UA.match(/Android (\d+)/)||[])[1]||99), mem=navigator.deviceMemory, cpu=navigator.hardwareConcurrency;
     if(v<8||(mem&&mem<2)||(cpu&&cpu<4)) return 'old';
-    return 'sv'; }
+    return SAMSUNG_TOPO(MODELO)?'sv':'old'; }
   return 'desk';
 }
 // medida que existe em 3D
@@ -1130,7 +1133,10 @@ function arSize(w,h){
 }
 const ehMag=()=>fam()==='m';
 const IOSDIR=()=>'/ar/v13/i/';
-const MODE=arMode();
+let MODE=arMode();
+// no Chrome do Android o modelo não vem no userAgent: busca pelo User-Agent Client Hints
+if(IS_AND&&!MODELO&&navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues)
+  navigator.userAgentData.getHighEntropyValues(['model']).then(h=>{ MODELO=h.model||''; MODE=arMode(); }).catch(()=>{});
 let xp=false, arCur=null, LINK=false; // LINK: aberto pelo ?medida= (só o botão de ver no espaço)
 const ARR='<span class="arr" aria-hidden="true">→</span>';
 const medTxt=s=>fmtM(s.w)+' × '+fmtM(s.h)+' m';
@@ -1142,7 +1148,7 @@ function renderCTA(grupo){
   if(xp){ $('rtitle').textContent='Gostou dessa medida? Tente outras.'; syncX(); }
   if(!pode){
     renderCTA0(grupo);
-    const nota=MODE==='old'?'A visualização em 3D não funciona neste celular, mas o Kauan te mostra tudo pelo WhatsApp.':MODE==='desk'?'Abra este site no celular para ver o painel no seu espaço em 3D.':'';
+    const nota=MODE==='desk'?'Abra este site no celular para ver o painel no seu espaço em 3D.':'';
     if(nota) $('cta').insertAdjacentHTML('beforeend',`<p class="arnote">${nota}</p>`);
     return;
   }
