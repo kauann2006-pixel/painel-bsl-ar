@@ -7,6 +7,7 @@
   fbq('init','1413247077285985');fbq('track','PageView');
   const orig=window.fbq;
   window.fbq=function(a,b){const r=[].slice.call(arguments,2);
+    if(a==='track'&&b==='Lead'&&window.__bslRepete)return orig.apply(this,['trackCustom','NovaSimulacaoSimulador'].concat(r)); // mesma pessoa simulando de novo não conta como lead novo
     if(a==='track'&&b!=='PageView')return orig.apply(this,['trackCustom',b+'Simulador'].concat(r));
     return orig.apply(this,arguments)};
 })();

@@ -583,7 +583,7 @@ function go(n){
   if(n===3){ v3.fabT=setTimeout(()=>$('fab').classList.add('show'),2000); syncSize(); if(v3.intro){ v3.intro=false; v3.pitch=0.14; v3.zoom=1; $('hint').style.opacity=isPop()?0:1; const tot=cen().k==='totem'||cen().k==='suspenso'; turn(tot?0.55:0.35,1400,tot?-1.1:-0.7); } }
   if(n===4){ V2.fabT=setTimeout(()=>V2.fab.classList.add('show'),2000); V2.hint.style.opacity=1; const sit=uso().id==='res_in'||uso().id==='igreja'; V2.pitch=sit?0.4:0.3; V2.zoom=1; updDist(); turn(sit?1.12:0.95,1200,0.2,V2); }
   if(n===6) startLoading();
-  if(n===7){ V6.hint.style.opacity=1; V6.pitch=0.14; V6.zoom=1; const tot=cen().k==='totem'||cen().k==='suspenso'; turn(tot?0.55:0.35,1300,tot?-0.9:-0.6,V6); }
+  if(n===7){ LEMBRAR.botao(); V6.hint.style.opacity=1; V6.pitch=0.14; V6.zoom=1; const tot=cen().k==='totem'||cen().k==='suspenso'; turn(tot?0.55:0.35,1300,tot?-0.9:-0.6,V6); }
   window.scrollTo({top:0,behavior:'smooth'});
 }
 let ldTimers=[];
@@ -989,8 +989,20 @@ $('lead').addEventListener('submit',e=>{
   const nome=$('nome').value.trim().split(/\s+/)[0]||'';
   if(nome.length<2){ $('err').textContent='Digite seu primeiro nome.'; $('nome').focus(); return; }
   $('err').textContent=''; st.nome=nome.charAt(0).toUpperCase()+nome.slice(1);
+  LEMBRAR.salvar();
   resultado(); enviarLead(); go(7);
 });
+// LEMBRAR: depois do primeiro envio, o WhatsApp e o nome ficam no aparelho e as próximas simulações vão direto
+// para o resultado (cada simulação continua sendo enviada para a planilha dos leads)
+const LEMBRAR={K:'bslLead',
+  ler(){ try{ const d=JSON.parse(localStorage.getItem(this.K)||'null'); return d&&String(d.tel||'').replace(/\D/g,'').length>=10&&d.nome?d:null; }catch(e){ return null; } },
+  salvar(){ try{ localStorage.setItem(this.K,JSON.stringify({tel:st.tel,nome:st.nome})); }catch(e){} },
+  apagar(){ try{ localStorage.removeItem(this.K); }catch(e){} },
+  pular(){ const d=this.ler(); if(!d) return false; st.tel=d.tel; st.nome=d.nome; resultado(); enviarLead(); go(7); return true; },
+  botao(){ const f=$('s6').querySelector('.rfoot'); if(!f||!this.ler()||$('trocaWa')) return;
+    f.insertAdjacentHTML('beforeend','<button type="button" class="btn link" id="trocaWa">Não é você? Trocar WhatsApp</button>');
+    $('trocaWa').addEventListener('click',()=>{ this.apagar(); $('trocaWa').remove(); }); }
+};
 $('backTel').addEventListener('click',()=>{ $('fNome').hidden=true; $('fTel').hidden=false; $('err').textContent=''; setTimeout(()=>$('tel').focus(),60); });
 // tela de carregamento: frases aparecem uma a uma, depois fogos e o pedido de telefone/nome
 function startLoading(){
@@ -1003,7 +1015,7 @@ function startLoading(){
   $('ldl').innerHTML=L.map(([a,b])=>`<li>${esc(a)}<b>${esc(b)}</b></li>`).join('');
   const lis=[...$('ldl').children], step=420;
   lis.forEach((li,i)=>ldTimers.push(setTimeout(()=>li.classList.add('in'),300+i*step)));
-  ldTimers.push(setTimeout(()=>{ $('ldA').hidden=true; $('ldB').hidden=false; fireworks(); hapt(); setTimeout(()=>$('tel').focus(),350); },300+lis.length*step+700));
+  ldTimers.push(setTimeout(()=>{ if(LEMBRAR.pular()) return; $('ldA').hidden=true; $('ldB').hidden=false; fireworks(); hapt(); setTimeout(()=>$('tel').focus(),350); },300+lis.length*step+700));
 }
 function fireworks(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;

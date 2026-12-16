@@ -23,3 +23,7 @@ O `index.html` da raiz é gerado e vem embaralhado (difícil de ler e copiar). O
 Para mudar algo: edite `fonte/index.html` e rode `node fonte/gerar.mjs` (precisa de `npm i javascript-obfuscator`).
 
 Obs. (16/12): a regra do Samsung topo de linha foi aplicada no site publicado pelo `ar-gate.js` (roda antes do código embaralhado, que agora fica em `<script type="text/x-bsl" id="bsl-main">`). A mesma regra já está no `fonte/index.html` (SAMSUNG_TOPO). Ao gerar o site de novo pelo gerar.mjs, o `ar-gate.js` deixa de ser necessário; só confirme que o `<script src="t.js">` (rastreio) continua no fim da página.
+
+
+## Lembrar o WhatsApp (16/12)
+Depois que a pessoa coloca WhatsApp e nome uma vez, as próximas simulações no mesmo aparelho vão direto para o resultado. Cada simulação continua indo para a planilha dos leads (todas as tentativas ficam salvas). No resultado aparece "Não é você? Trocar WhatsApp". No Pixel, só a primeira conta como LeadSimulador; as seguintes viram NovaSimulacaoSimulador. No site publicado isso está no `lembrar.js`; no código legível, em `fonte/index.html` (LEMBRAR).
