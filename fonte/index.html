@@ -322,7 +322,9 @@ label[for=ms],label[for=d]{display:none!important}
 .a-zoom{animation:zoom 2.8s ease-in-out infinite alternate;transform-origin:center}@keyframes zoom{from{transform:scale(.55)}to{transform:scale(1.9)}}
 .a-walk{animation:walk 2.8s ease-in-out infinite alternate}@keyframes walk{from{transform:translateY(10px)}to{transform:translateY(-6px)}}
 .a-tap{animation:tap 1.4s ease-in-out infinite}@keyframes tap{0%,100%{transform:translate(0,10px)}45%,60%{transform:translate(0,0)}}
-.iabS text{stroke:none;paint-order:normal}.iabT{font:600 16px/1.3 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);margin:18px 0 8px}.iabS{width:100%;max-width:320px;display:block;margin:0 auto 10px}
+.iabS text{stroke:none;paint-order:normal}
+#arHow .iabS,#arSteps{display:none} /* só o botão de copiar o link */
+.cpl{width:100%;justify-content:center!important;text-align:center!important}.iabT{font:600 16px/1.3 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);margin:18px 0 8px}.iabS{width:100%;max-width:320px;display:block;margin:0 auto 10px}
 .iabDot{animation:iabp 1.2s ease-in-out infinite;transform-origin:center}@keyframes iabp{50%{transform:scale(1.18)}}
 .iabL{margin:0 0 8px;padding-left:22px;font:15px/1.45 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);text-align:left}.iabL li{margin:4px 0}
 #fig6 .tl,#hint6{display:none}
@@ -497,7 +499,7 @@ label[for=ms],label[for=d]{display:none!important}
     <p class="lds" id="arBS"></p>
     <div id="arBBtns"></div>
     <div id="arHow" hidden>
-      <p class="iabT">Não abriu pra você? Faça assim:</p>
+      <p class="iabT">Não abriu pra você?</p>
       <svg class="iabS" viewBox="0 0 300 120" aria-hidden="true">
         <rect x="10" y="8" width="280" height="44" rx="10" fill="#1c1c20" stroke="#3a3a40"/>
         <path d="M28 30l8-8M28 30l8 8" stroke="#ececef" stroke-width="2.5" fill="none" stroke-linecap="round"/>
@@ -507,7 +509,7 @@ label[for=ms],label[for=d]{display:none!important}
         <path d="M262 48 Q262 60 250 66" stroke="#e3262d" stroke-width="2.5" fill="none" marker-end="url(#iabA)"/><defs><marker id="iabA" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7z" fill="#e3262d"/></marker></defs>
       </svg>
       <ol class="iabL" id="arSteps"></ol>
-      <button type="button" class="btn link" id="copyLink">Ou copie o link e cole no navegador</button>
+      <button type="button" class="btn hb1 rdb cpl" id="copyLink"><span id="copyT">Copie o link e cole no Safari</span></button>
     </div>
   </div>
 </div>
@@ -1418,7 +1420,7 @@ function stateURL(flag){
 }
 const DOTS_H='<circle cx="262" cy="30" r="15" fill="#e3262d"/><circle cx="254" cy="30" r="2.6" fill="#fff"/><circle cx="262" cy="30" r="2.6" fill="#fff"/><circle cx="270" cy="30" r="2.6" fill="#fff"/>';
 const DOTS_V='<circle cx="262" cy="30" r="15" fill="#e3262d"/><circle cx="262" cy="22" r="2.6" fill="#fff"/><circle cx="262" cy="30" r="2.6" fill="#fff"/><circle cx="262" cy="38" r="2.6" fill="#fff"/>';
-function showB(t,s){ $('arv').hidden=false; $('arA').hidden=true; $('arB').hidden=false; $('arBT').textContent=t; $('arBS').textContent=s; $('arHow').hidden=true; $('arBSpin').hidden=false; $('arBBtns').innerHTML=''; document.documentElement.style.overflow='hidden'; stopTut(); }
+function showB(t,s){ $('copyT').textContent='Copie o link e cole no '+(IS_IOS?'Safari':'Chrome'); $('arv').hidden=false; $('arA').hidden=true; $('arB').hidden=false; $('arBT').textContent=t; $('arBS').textContent=s; $('arHow').hidden=true; $('arBSpin').hidden=false; $('arBBtns').innerHTML=''; document.documentElement.style.overflow='hidden'; stopTut(); }
 function howIOS(){
   $('arDots').innerHTML=DOTS_H; $('arMenu').textContent='Abrir no Safari'; $('arHost').textContent=location.host;
   $('arSteps').innerHTML='<li>Toque nos <b>⋯</b> no canto de cima da tela.</li><li>Escolha <b>Abrir no navegador externo</b> (ou <b>Abrir no Safari</b>).</li><li>No Safari, toque em <b>Ver o painel no meu espaço</b>.</li>';
@@ -1448,7 +1450,11 @@ function showFail(){
   $('arBBtns').innerHTML=(st.waLink?`<a class="btn wa" href="${esc(st.waLink)}" target="_blank" rel="noopener">${WA_SVG}Falar com o Kauan no WhatsApp</a>`:'')+'<button type="button" class="btn link" id="arBack">Voltar</button>';
   $('arBack').addEventListener('click',closeOverlay);
 }
-$('copyLink').addEventListener('click',async e=>{ const b=e.currentTarget, u=stateURL(); try{ await navigator.clipboard.writeText(u); b.textContent='Link copiado! Cole no navegador.'; }catch(err){ b.textContent=u; } });
+const NAVEG=()=>IS_IOS?'Safari':'Chrome';
+$('copyLink').addEventListener('click',async()=>{ const u=stateURL(); let ok=false;
+  try{ await navigator.clipboard.writeText(u); ok=true; }catch(err){}
+  if(!ok){ try{ const t=document.createElement('textarea'); t.value=u; t.style.cssText='position:fixed;opacity:0'; document.body.appendChild(t); t.select(); t.setSelectionRange(0,u.length); ok=document.execCommand('copy'); t.remove(); }catch(err){} }
+  $('copyT').textContent=ok?'Link copiado! Agora abra o '+NAVEG()+' e cole.':u; });
 $('redo').addEventListener('click',()=>{ xp=false; $('s6').classList.remove('xp'); const x=$('xsz'); if(x) x.remove(); });
 if(window.BSL_DIRETO) go(1);
 // chegou no Safari/Chrome vindo do Instagram (ou voltou do visualizador do Google sem abrir): retoma o orçamento
