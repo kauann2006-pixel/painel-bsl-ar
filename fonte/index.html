@@ -289,6 +289,7 @@ label[for=ms],label[for=d]{display:none!important}
 /* ===== visualização em 3D (AR) ===== */
 .arb{width:100%;min-height:54px;font-size:16px}
 .arb2{margin-top:8px;min-height:46px;border:1.5px solid var(--line)}
+.cta .btn.arp{margin-top:8px;min-height:42px;font-size:14px} /* iPhone: 3D menor, abaixo do orçamento/grupo */
 .arnote{margin:8px 0 0;font-size:12.5px;color:var(--mut);text-align:center;line-height:1.35}
 .arv{position:fixed;inset:0;z-index:40;background:radial-gradient(ellipse at 50% 25%,#2a0a0e,#0a0a0b 70%);display:flex;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));overflow:auto;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .arv[hidden]{display:none}
@@ -1250,6 +1251,12 @@ function renderCTA(grupo){
     if(nota) $('cta').insertAdjacentHTML('beforeend',`<p class="arnote">${nota}</p>`);
     return;
   }
+  // iPhone: primeiro o orçamento (ou o grupo, conforme a necessidade); embaixo, menor, o 3D. Totem abre direto com poste.
+  if(IS_IOS&&!LINK){ renderCTA0(grupo);
+    $('cta').insertAdjacentHTML('beforeend',`<button type="button" class="btn ghost arp" id="arBtn"${s.totem?' data-poste="1"':''}>${xp?'Ver '+esc(medTxt(s))+' em 3D':'Visualizar em 3D'}</button>`
+      +(s.totem?'<p class="arnote">No 3D o painel aparece com estrutura e poste só para você ver na altura (2,6 m do chão). A BSL Light não vende a estrutura nem o poste.</p>':'')
+      +(s.exato||xp?'':`<p class="arnote">No 3D o painel aparece com ${esc(medTxt(s))}, a medida mais próxima em placas de ${s.mag?'96 × 96 cm':'50 cm'}.</p>`));
+    $('arBtn').addEventListener('click',clicou3D); return; }
   if(LINK){ $('cta').innerHTML=arBtn(s); }
   else if(xp){ renderCTA0(grupo); $('cta').insertAdjacentHTML('afterbegin',arBtn(s)); }
   else $('cta').innerHTML=arBtn(s)+(s.exato?'':`<p class="arnote">Na visualização o painel aparece com ${esc(medTxt(s))}, a medida mais próxima em placas de ${s.mag?'96 × 96 cm':'50 cm'}.</p>`);
