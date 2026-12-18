@@ -459,7 +459,7 @@ label[for=ms],label[for=d]{display:none!important}
       <p class="err" id="evErr"></p>
       <button class="btn" type="submit">Continuar</button>
     </form>
-    <div class="nav"><button class="btn ghost" data-go="9">Voltar</button></div>
+    <div class="nav"><button class="btn ghost" data-go="12">Voltar</button></div>
   </section>
 
   <section class="step" id="e4">
@@ -468,6 +468,13 @@ label[for=ms],label[for=d]{display:none!important}
     <div class="spec" id="evS"></div>
     <div class="cta evc" id="evC"></div>
     <div class="rfoot"><button class="btn link" id="evRedo">Refazer</button></div>
+  </section>
+
+  <section class="step" id="e5">
+    <h2>Qual a sua necessidade de compra?</h2>
+    <p class="sub">Assim a gente sabe a melhor forma de te atender.</p>
+    <div class="opts" id="evNecs"></div>
+    <div class="nav"><button class="btn ghost" data-go="9">Voltar</button></div>
   </section>
 </div>
 
@@ -627,7 +634,7 @@ function go(n){
   if(n===3&&!st.custom) window.cbT=setTimeout(()=>{ if(!st.custom&&$('s3').classList.contains('on')) $('cbub').hidden=false; },10000); // 10 s sem achar a medida: oferece digitar
   document.querySelectorAll('.step').forEach((s,i)=>s.classList.toggle('on',i===n));
   $('prog').hidden = n===0;
-  const k=n>7?Math.min(n-6,5):Math.min(n,5);
+  const k=n>7?({8:2,9:3,12:4,10:4,11:5}[n]||5):Math.min(n,5); // eventos: metragem, modelo, necessidade, contato, final
   [...$('prog').children].forEach((b,i)=>b.classList.toggle('on',i<k));
   if(n===2) renderCens();
   [v3,V2].forEach(V=>{clearTimeout(V.fabT); V.fab.classList.remove('show');});
@@ -643,7 +650,7 @@ let ldTimers=[];
 $('opts').innerHTML = [...USOS,{id:'evento',...EVENTO}].map(u=>`<button class="opt" data-u="${u.id}"><svg viewBox="0 0 72 56" aria-hidden="true">${ICON[u.id]}</svg><span><b>${u.t}</b><small>${u.s}</small></span></button>`).join('');
 $('opts').addEventListener('click',e=>{
   const b=e.target.closest('.opt'); if(!b) return;
-  if(b.dataset.u==='evento'){ ev.amb=ev.mod=''; $('evOk').disabled=true; document.querySelectorAll('.opt').forEach(o=>o.classList.toggle('sel',o===b)); go(8); return; }
+  if(b.dataset.u==='evento'){ ev.amb=ev.mod=ev.nec=''; $('evOk').disabled=true; document.querySelectorAll('.opt').forEach(o=>o.classList.toggle('sel',o===b)); go(8); return; }
   if(st.uso!==b.dataset.u){ st.uso=b.dataset.u; st.cen=null; st.d=uso().d; }
   document.querySelectorAll('.opt').forEach(o=>o.classList.toggle('sel',o===b));
   go(2);
@@ -1137,7 +1144,7 @@ function renderCTA0(grupo){
 $('kauan').href='https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent('Olá, Kauan! Vim pelo site e gostaria de um orçamento.');
 $('redo').addEventListener('click',()=>{st.uso=null;st.cen=null;document.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));go(1);});
 /* ---- eventos / locadora ---- */
-const ev={m:12,amb:'',mod:''};
+const ev={m:12,amb:'',mod:'',nec:''};
 const EV_MAX=399; // último múltiplo de 3 antes de 400: aparece como "400+"
 // a barra anda mais devagar nas metragens pequenas (as mais comuns) e mais rápido perto de 400
 const evPos=m=>Math.round(1000*Math.sqrt((m-3)/(EV_MAX-3))), evVal=p=>3+3*Math.round((EV_MAX-3)/3*(p/1000)**2);
@@ -1149,18 +1156,22 @@ document.querySelectorAll('.evo').forEach(g=>g.addEventListener('click',e=>{ con
   ev[g.dataset.k]=b.dataset.v; g.querySelectorAll('.opt').forEach(o=>o.classList.toggle('sel',o===b)); $('evOk').disabled=!(ev.amb&&ev.mod); }));
 function evFim(){
   $('evT').textContent='Tudo certo, '+st.nome+'!';
-  $('evS').innerHTML=[['Finalidade',EVENTO.t,'w2'],['Metragem',evMet(),'w2'],['Modelo',ev.mod+' · '+ev.amb,'w2']].map(([a,b,k])=>`<div class="${k}"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('');
-  const msg=`Olá, Kauan! Vim pelo site e gostaria de um orçamento.\n\nFinalidade: ${EVENTO.t}\nMetragem: ${evMet()}\nUso: ${ev.amb}\nModelo: ${ev.mod}`;
+  $('evS').innerHTML=[['Finalidade',EVENTO.t,'w2'],['Metragem',evMet(),'w2'],['Modelo',ev.mod+' · '+ev.amb,'w2'],['Necessidade',evNec(),'w2']].map(([a,b,k])=>`<div class="${k}"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('');
+  const msg=`Olá, Kauan! Vim pelo site e gostaria de um orçamento.\n\nFinalidade: ${EVENTO.t}\nMetragem: ${evMet()}\nUso: ${ev.amb}\nModelo: ${ev.mod}\nNecessidade: ${evNec()}`;
   $('evC').innerHTML=`<a class="btn wa" href="${esc('https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(msg))}" target="_blank" rel="noopener">${WA_SVG}Chamar no WhatsApp</a>`;
   go(11);
 }
 function evLead(){
-  const dados={nome:st.nome, whatsapp:st.tel, necessidade:'', finalidade:EVENTO.t, projeto:ev.amb, medida:evMet(), area:ev.m>=EV_MAX?'400':String(ev.m), distancia:'', modelo:ev.mod, resolucao:'', valorMin:'', valorMax:'', origem:origem()};
+  const dados={nome:st.nome, whatsapp:st.tel, necessidade:evNec(), finalidade:EVENTO.t, projeto:ev.amb, medida:evMet(), area:ev.m>=EV_MAX?'400':String(ev.m), distancia:'', modelo:ev.mod, resolucao:'', valorMin:'', valorMax:'', origem:origem()};
   px('Lead',{content_name:EVENTO.t});
   if(!CFG.SHEET_URL) return;
   try{ fetch(CFG.SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(dados),keepalive:true}); }catch(e){}
 }
-$('evOk').addEventListener('click',()=>{ const d=LEMBRAR.ler(); if(!d){ go(10); return; } st.tel=d.tel; st.nome=d.nome; LEMBRAR.repete(evLead); evFim(); });
+const evNec=()=>(NECS.find(x=>x.id===ev.nec)||{}).t||'';
+$('evOk').addEventListener('click',()=>go(12));
+$('evNecs').innerHTML=NECS.map(x=>`<button class="opt" data-n="${x.id}"><span><b>${x.t}</b><small>${x.s}</small></span></button>`).join('');
+$('evNecs').addEventListener('click',e=>{ const b=e.target.closest('.opt'); if(!b) return; ev.nec=b.dataset.n; document.querySelectorAll('#evNecs .opt').forEach(o=>o.classList.toggle('sel',o===b));
+  const d=LEMBRAR.ler(); if(!d){ go(10); return; } st.tel=d.tel; st.nome=d.nome; LEMBRAR.repete(evLead); evFim(); });
 $('evF').addEventListener('submit',e=>{ e.preventDefault();
   const nome=$('evNome').value.trim().split(/\s+/)[0]||'';
   if($('evTel').value.replace(/\D/g,'').length<10){ $('evErr').textContent='Digite um WhatsApp com DDD.'; $('evTel').focus(); return; }

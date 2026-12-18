@@ -63,7 +63,7 @@ evt(novaSessao?'entrou':'recarregou','',document.referrer?new URL(document.refer
 
 // 2) Etapas do simulador (cada tela conta uma vez)
 const NOMES=['01 Início','02 Onde vai usar','03 Tipo de projeto','04 Tamanho','05 Distância','06 Necessidade','07 Formulário','08 Resultado',
-  '04 Tamanho','06 Necessidade','07 Formulário','08 Resultado']; // as 4 últimas telas são do caminho Eventos / Locadora (metragem, modelo, contato, WhatsApp)
+  '04 Tamanho','05 Distância','07 Formulário','08 Resultado','06 Necessidade']; // as 5 últimas telas são do caminho Eventos / Locadora (metragem, modelo, contato, WhatsApp, necessidade)
 const steps=[...document.querySelectorAll('section.step')];const TOTAL=8;
 const vistas=new Set();
 function marcar(){const i=steps.findIndex(s=>s.classList.contains('on'));if(i<0)return;const n=NOMES[i]||('Tela '+(i+1));
@@ -74,8 +74,8 @@ function marcar(){const i=steps.findIndex(s=>s.classList.contains('on'));if(i<0)
 const mo=new MutationObserver(marcar);steps.forEach(s=>mo.observe(s,{attributes:true,attributeFilter:['class']}));marcar();
 
 // 3) Escolhas feitas no quiz (finalidade, projeto, necessidade)
-document.addEventListener('click',e=>{const b=e.target.closest('#opts .opt,#cens button,#cens .cen,#necs .opt');if(!b)return;
-  const t=(b.querySelector('b')||b).textContent.trim();const onde=b.closest('#opts')?'finalidade':b.closest('#necs')?'necessidade':'projeto';evt('escolha',onde,t)},true);
+document.addEventListener('click',e=>{const b=e.target.closest('#opts .opt,#cens button,#cens .cen,#necs .opt,#evNecs .opt');if(!b)return;
+  const t=(b.querySelector('b')||b).textContent.trim();const onde=b.closest('#opts')?'finalidade':b.closest('#necs,#evNecs')?'necessidade':'projeto';evt('escolha',onde,t)},true);
 
 // 4) Rolagem e tempo ativo
 const marcos=[25,50,75,90];
