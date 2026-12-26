@@ -18,9 +18,8 @@ window.BSL_CONFIG = {
   PIXEL_ID:  ''   // ID do Pixel do Meta (só números). Vazio = sem pixel
 };
 /* ======================================== */
-// Primeiro acesso: pula a capa e abre direto na primeira pergunta. A capa só aparece quando a pessoa fecha e abre o site de novo.
-(function(){ var novo=true; try{ novo=!localStorage.getItem('bslVisto')||!!sessionStorage.getItem('bslNovo'); localStorage.setItem('bslVisto','1'); if(novo) sessionStorage.setItem('bslNovo','1'); }catch(e){}
-  window.BSL_DIRETO=novo; if(novo) document.documentElement.classList.add('direto'); })();
+// Sem capa para ninguém: quem entra e quem volta abre direto na primeira pergunta (26/12)
+window.BSL_DIRETO=true; document.documentElement.classList.add('direto');
 (function(){ var id=window.BSL_CONFIG.PIXEL_ID; if(!id) return;
   !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
   fbq('init',id); fbq('track','PageView');
@@ -46,11 +45,15 @@ h1,h2,.big{font-family:Archivo,system-ui,sans-serif;letter-spacing:-.02em;line-h
 .brand{font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}
 .dot{width:14px;height:14px;border-radius:2px;background:var(--acc);box-shadow:0 0 0 3px var(--acc2)}
 .stepn{font-size:14px;color:var(--mut)}
-.prog{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-bottom:16px;border-radius:2px;overflow:hidden} /* barra contínua */
+.prog{flex:none;display:grid;grid-template-columns:24fr 19fr 16fr 14fr 11fr 9fr 7fr;gap:0;margin-bottom:16px;border-radius:2px;overflow:hidden} /* barra contínua */
 .prog i{height:4px;border-radius:0;background:var(--line)}
 .prog i.on{background:var(--acc)}
 .prog i{transition:background .3s ease}
-.prog[hidden]{display:none}
+.prog[hidden],.ult[hidden]{display:none}
+.ult{flex:none;position:relative;z-index:6;margin:-6px 0 14px;text-align:center;font-weight:600;font-size:15px;color:var(--ink)}
+#s2 h2,#sNec h2,#e5 h2{margin-bottom:18px} /* sem subtítulo: respiro até as opções */
+.orc{margin:16px 0 8px;text-align:center;font-weight:600;font-size:16px;line-height:1.3;color:#c9c9d0}
+#s1 h2{text-align:center;font-size:clamp(24px,6.9vw,34px);line-height:1.15;margin:0 0 22px;text-wrap:balance}
 h2{font-size:clamp(24px,5.4vw,38px);font-weight:700;text-wrap:balance;margin-bottom:6px}
 .sub{color:var(--mut);margin:0 0 14px;max-width:60ch;font-size:15px;line-height:1.4}
 .step{display:none}.step.on{display:flex;flex-direction:column;flex:1;min-height:0;overflow-y:auto;animation:in .3s ease}
@@ -348,7 +351,8 @@ label[for=ms],label[for=d]{display:none!important}
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="ledg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a5f"/><stop offset=".5" stop-color="#e3262d"/><stop offset="1" stop-color="#4a0a12"/></linearGradient></defs></svg>
 <div class="wrap">
-  <div class="prog" id="prog" hidden><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="prog" id="prog" hidden><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <p class="ult" id="ult" hidden>Último passo</p>
 
   <section class="step on full" id="s0">
     <div class="hero">
@@ -365,14 +369,13 @@ label[for=ms],label[for=d]{display:none!important}
   </section>
 
   <section class="step" id="s1">
+    <p class="orc">Faça seu orçamento de painel de LED</p>
     <h2>Onde o painel vai ser usado?</h2>
-    <p class="sub">5 perguntas rápidas para achar o painel ideal e uma estimativa de valor.</p>
     <div class="opts" id="opts"></div>
   </section>
 
   <section class="step" id="s2">
     <h2>Qual se parece mais com o seu projeto?</h2>
-    <p class="sub">Toque na opção mais parecida com o painel que você quer fazer.</p>
     <div class="cens" id="cens"></div>
     <div class="nav"><button class="btn ghost" data-go="1">Voltar</button></div>
   </section>
@@ -399,8 +402,7 @@ label[for=ms],label[for=d]{display:none!important}
   </section>
 
   <section class="step" id="sNec">
-    <h2>Qual a sua necessidade de compra?</h2>
-    <p class="sub">Assim a gente sabe a melhor forma de te atender.</p>
+    <h2>Quando você precisa do painel?</h2>
     <div class="opts" id="necs"></div>
     <div class="nav"><button class="btn ghost" data-go="4">Voltar</button></div>
   </section>
@@ -474,8 +476,7 @@ label[for=ms],label[for=d]{display:none!important}
   </section>
 
   <section class="step" id="e5">
-    <h2>Qual a sua necessidade de compra?</h2>
-    <p class="sub">Assim a gente sabe a melhor forma de te atender.</p>
+    <h2>Quando você precisa do painel?</h2>
     <div class="opts" id="evNecs"></div>
     <div class="nav"><button class="btn ghost" data-go="9">Voltar</button></div>
   </section>
@@ -520,11 +521,10 @@ label[for=ms],label[for=d]{display:none!important}
 const WHATSAPP = '5549999941829'; // número com DDI+DDD, só dígitos
 const PRECO_M2 = [4000, 6500];     // valor estimado por m² dos painéis (mínimo, máximo) — cálculo interno, não aparece para o cliente
 const GRUPO = 'https://chat.whatsapp.com/JfKR0ReA0zZ7YysA8UbQ5w'; // link de convite do grupo de clientes no WhatsApp
-const NECS = [ // necessidade de compra; quente = oferece o Kauan chamar no WhatsApp
-  {id:'imediato', t:'Imediato',          s:'Preciso do painel o quanto antes', quente:true},
-  {id:'semana',   t:'Na próxima semana', s:'Quero fechar nos próximos dias',   quente:true},
-  {id:'mes',      t:'No próximo mês',    s:'Estou planejando para breve',      quente:false},
-  {id:'sem',      t:'Sem previsão',      s:'Ainda estou pesquisando',          quente:false}
+const NECS = [ // prazo de compra; quente = oferece o Kauan chamar no WhatsApp; pl = nome que vai para a planilha (igual ao de antes)
+  {id:'imediato', t:'Imediato',          pl:'Imediato',          quente:true},
+  {id:'semana',   t:'Nos próximos dias', pl:'Na próxima semana', quente:true},
+  {id:'sem',      t:'Mais pra frente',   pl:'Sem previsão',      quente:false}
 ];
 const GAB_EXT = {w:1.00, h:1.00}; // gabinete BSL Light outdoor: largura × altura (m)
 // modelos que a BSL Light vende, por uso. p = pitch (mm); de = indicado a partir de X metros (deU: valor diferente para um uso)
@@ -637,7 +637,8 @@ function go(n){
   if(n===3&&!st.custom) window.cbT=setTimeout(()=>{ if(!st.custom&&$('s3').classList.contains('on')) $('cbub').hidden=false; },10000); // 10 s sem achar a medida: oferece digitar
   document.querySelectorAll('.step').forEach((s,i)=>s.classList.toggle('on',i===n));
   $('prog').hidden = n===0;
-  const k=n>7?({8:2,9:3,12:4,10:4,11:5}[n]||5):Math.min(n,5); // eventos: metragem, modelo, necessidade, contato, final
+  const k=n>7?({8:2,9:4,12:5,10:6,11:7}[n]||7):n; // só enche no resultado; eventos: metragem, modelo, prazo, contato, final
+  $('ult').hidden=n!==10; // no quiz, aparece junto com o pedido do WhatsApp (startLoading)
   [...$('prog').children].forEach((b,i)=>b.classList.toggle('on',i<k));
   if(n===2) renderCens();
   [v3,V2].forEach(V=>{clearTimeout(V.fabT); V.fab.classList.remove('show');});
@@ -660,7 +661,7 @@ $('opts').addEventListener('click',e=>{
 });
 function renderCens(){
   $('cens').classList.toggle('list',CENS[uso().id].length>2);
-  $('cens').innerHTML = CENS[uso().id].map(c=>`<button class="cen${c.id===st.cen?' sel':''}" data-c="${c.id}"><span class="ph">${c.foto?`<img src="${esc(c.foto)}" alt="">`:`<svg viewBox="0 0 160 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${THUMB[c.id]}</svg>`}</span><span><b>${c.t}</b><small>${c.s}</small></span></button>`).join('');
+  $('cens').innerHTML = CENS[uso().id].map(c=>`<button class="cen${c.id===st.cen?' sel':''}" data-c="${c.id}"><span class="ph">${c.foto?`<img src="${esc(c.foto)}" alt="">`:`<svg viewBox="0 0 160 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${THUMB[c.id]}</svg>`}</span><span><b>${c.t}</b></span></button>`).join('');
 }
 $('cens').addEventListener('click',e=>{
   const b=e.target.closest('.cen'); if(!b) return;
@@ -1079,7 +1080,7 @@ function startLoading(){
   $('ldl').innerHTML=L.map(([a,b])=>`<li>${esc(a)}<b>${esc(b)}</b></li>`).join('');
   const lis=[...$('ldl').children], step=420;
   lis.forEach((li,i)=>ldTimers.push(setTimeout(()=>li.classList.add('in'),300+i*step)));
-  ldTimers.push(setTimeout(()=>{ if(LEMBRAR.pular()) return; $('ldA').hidden=true; $('ldB').hidden=false; fireworks(); hapt(); setTimeout(()=>$('tel').focus(),350); },300+lis.length*step+700));
+  ldTimers.push(setTimeout(()=>{ if(LEMBRAR.pular()) return; $('ldA').hidden=true; $('ldB').hidden=false; $('ult').hidden=false; fireworks(); hapt(); setTimeout(()=>$('tel').focus(),350); },300+lis.length*step+700));
 }
 function fireworks(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -1109,7 +1110,7 @@ function resultado(){
   $('rprice').textContent=brl(lo)+' – '+brl(hi);
   const cel=[['Tamanho',fmtM(st.w)+' × '+fmtM(st.h)+' m'],['Modelo',m.n]]; // resultado enxuto: só tamanho e modelo
   $('rtab').innerHTML=cel.map(([a,b,k])=>`<div class="${k||''}"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('');
-  const nec=NECS.find(x=>x.id===st.nec)||NECS[3];
+  const nec=NECS.find(x=>x.id===st.nec)||NECS[2];
   const msg=`Olá, Kauan! Fiz uma simulação pelo site.\n\nFinalidade: ${u.t} (${c.t})\nMedida: ${fmtM(st.w)} x ${fmtM(st.h)} m\nModelo: ${m.n} ${m.t}`;
   st.waLink='https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(msg);
   renderCTA(false);
@@ -1121,7 +1122,7 @@ const CFG=window.BSL_CONFIG||{};
 const px=(ev,data)=>{ try{ if(window.fbq) window.fbq('track',ev,data||{}); }catch(e){} };
 function origem(){ try{ const q=new URLSearchParams(location.search); return ['utm_source','utm_medium','utm_campaign','utm_content'].map(k=>q.get(k)).filter(Boolean).join(' / ')||'direto'; }catch(e){ return 'direto'; } }
 function enviarLead(){
-  const r=st.res||{}, nec=(NECS.find(x=>x.id===st.nec)||{}).t||'';
+  const r=st.res||{}, nec=(NECS.find(x=>x.id===st.nec)||{}).pl||'';
   const dados={nome:st.nome, whatsapp:st.tel, necessidade:nec, finalidade:r.u?r.u.t:'', projeto:r.c?r.c.t:'',
     medida:fmtM(st.w)+' x '+fmtM(st.h)+' m', area:fmt(st.w*st.h), distancia:st.d, modelo:r.m?(r.m.n+' '+r.m.t):'',
     resolucao:r.m?(r.cols+' x '+r.rows+' px'):'', valorMin:r.lo, valorMax:r.hi, origem:origem()};
@@ -1133,15 +1134,15 @@ document.addEventListener('click',e=>{ const a=e.target.closest('a'); if(!a) ret
   if(a.href.includes('wa.me')) px('Contact',{content_name:a.id==='kauan'?'capa':'resultado'});
   if(a.href.includes('chat.whatsapp.com')) px('Subscribe',{content_name:'grupo'}); });
 document.querySelector('.hb1').addEventListener('click',()=>px('ViewContent',{content_name:'inicio simulacao'}));
-$('necs').innerHTML=NECS.map(x=>`<button class="opt" data-n="${x.id}"><span><b>${x.t}</b><small>${x.s}</small></span></button>`).join('');
+$('necs').innerHTML=NECS.map(x=>`<button class="opt" data-n="${x.id}"><span><b>${x.t}</b></span></button>`).join('');
 $('necs').addEventListener('click',e=>{ const b=e.target.closest('.opt'); if(!b) return; st.nec=b.dataset.n; document.querySelectorAll('#necs .opt').forEach(o=>o.classList.toggle('sel',o===b)); go(6); });
 const WA_SVG='<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>';
 function renderCTA0(grupo){
-  const nec=NECS.find(x=>x.id===st.nec)||NECS[3];
+  const nec=NECS.find(x=>x.id===st.nec)||NECS[2];
   if(nec.quente&&!grupo){
     $('cta').innerHTML=`<a class="btn wa" href="${esc(st.waLink)}" target="_blank" rel="noopener">${WA_SVG}Fazer orçamento detalhado com o Kauan</a>`;
   } else {
-    $('cta').innerHTML=`<p class="ctq">${nec.quente?'Sem problemas! ':''}Entre no nosso grupo de clientes no WhatsApp e não perca novidades e promoções.</p><a class="btn wa" href="${esc(GRUPO)}" target="_blank" rel="noopener">${WA_SVG}Entrar no grupo</a>`;
+    $('cta').innerHTML=`<p class="ctq">${nec.quente?'Sem problemas! ':''}Como o seu caso não é de compra imediata ou para os próximos dias, clique no botão abaixo para entrar no grupo e ficar atento a todas as promoções. Quando precisar comprar seu painel de LED, você vai ter meu contato salvo no grupo.</p><a class="btn wa" href="${esc(GRUPO)}" target="_blank" rel="noopener">${WA_SVG}Entrar no grupo</a>`;
   }
 }
 $('kauan').href='https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent('Olá, Kauan! Vim pelo site e gostaria de um orçamento.');
@@ -1165,14 +1166,15 @@ function evFim(){
   go(11);
 }
 function evLead(){
-  const dados={nome:st.nome, whatsapp:st.tel, necessidade:evNec(), finalidade:EVENTO.t, projeto:ev.amb, medida:evMet(), area:ev.m>=EV_MAX?'400':String(ev.m), distancia:'', modelo:ev.mod, resolucao:'', valorMin:'', valorMax:'', origem:origem()};
+  const dados={nome:st.nome, whatsapp:st.tel, necessidade:evNecPl(), finalidade:EVENTO.t, projeto:ev.amb, medida:evMet(), area:ev.m>=EV_MAX?'400':String(ev.m), distancia:'', modelo:ev.mod, resolucao:'', valorMin:'', valorMax:'', origem:origem()};
   px('Lead',{content_name:EVENTO.t});
   if(!CFG.SHEET_URL) return;
   try{ fetch(CFG.SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(dados),keepalive:true}); }catch(e){}
 }
+const evNecPl=()=>(NECS.find(x=>x.id===ev.nec)||{}).pl||'';
 const evNec=()=>(NECS.find(x=>x.id===ev.nec)||{}).t||'';
 $('evOk').addEventListener('click',()=>go(12));
-$('evNecs').innerHTML=NECS.map(x=>`<button class="opt" data-n="${x.id}"><span><b>${x.t}</b><small>${x.s}</small></span></button>`).join('');
+$('evNecs').innerHTML=NECS.map(x=>`<button class="opt" data-n="${x.id}"><span><b>${x.t}</b></span></button>`).join('');
 $('evNecs').addEventListener('click',e=>{ const b=e.target.closest('.opt'); if(!b) return; ev.nec=b.dataset.n; document.querySelectorAll('#evNecs .opt').forEach(o=>o.classList.toggle('sel',o===b));
   const d=LEMBRAR.ler(); if(!d){ go(10); return; } st.tel=d.tel; st.nome=d.nome; LEMBRAR.repete(evLead); evFim(); });
 $('evF').addEventListener('submit',e=>{ e.preventDefault();

@@ -68,8 +68,9 @@ const steps=[...document.querySelectorAll('section.step')];const TOTAL=8;
 const vistas=new Set();
 function marcar(){const i=steps.findIndex(s=>s.classList.contains('on'));if(i<0)return;const n=NOMES[i]||('Tela '+(i+1));
   if(vistas.has(n))return;vistas.add(n);if(n>maxEtapa)maxEtapa=n;evt('etapa',n,Math.round(parseInt(n)/TOTAL*100)+'%');
-  // o primeiro acesso já abre na tela 02: só conta como "iniciou" quem responde a primeira pergunta
+  // o site abre na tela 02 (sem capa): só conta como "iniciou" quem responde a primeira pergunta
   if(i===2||i===8)px('IniciouSimulacao');if(i===6||i===10)px('ChegouFormulario');
+  if(i===10)form('apareceu');
   if(i===7&&vistas.has('07 Formulário')&&ldB&&!umaVez.has('apareceu'))form('pulou','contato já salvo');
   if(i===7||i===11){evt('enviou_form');flush()}}
 const mo=new MutationObserver(marcar);steps.forEach(s=>mo.observe(s,{attributes:true,attributeFilter:['class']}));marcar();
@@ -84,7 +85,8 @@ const ldB=document.getElementById('ldB'),fNome=document.getElementById('fNome'),
 if(ldB)new MutationObserver(()=>{if(!ldB.hidden)form('apareceu')}).observe(ldB,{attributes:true,attributeFilter:['hidden']});
 if(fNome)new MutationObserver(()=>{if(!fNome.hidden)form('whats_ok')}).observe(fNome,{attributes:true,attributeFilter:['hidden']});
 if(fErr)new MutationObserver(()=>{if(fErr.textContent)form('erro',fErr.textContent)}).observe(fErr,{childList:true});
-const telF=document.getElementById('tel');if(telF)telF.addEventListener('input',()=>form('digitou'));
+['tel','evTel'].forEach(id=>{const c=document.getElementById(id);if(c)c.addEventListener('input',()=>form('digitou'))});
+const evErr=document.getElementById('evErr');if(evErr)new MutationObserver(()=>{if(evErr.textContent)form('erro',evErr.textContent)}).observe(evErr,{childList:true});
 
 // 4) Rolagem e tempo ativo
 const marcos=[25,50,75,90];

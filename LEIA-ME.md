@@ -10,6 +10,13 @@ Cópia do simulador de orçamento (bsl-light.vercel.app) com uma diferença: na 
 - **Computador:** aparece só o botão do WhatsApp, com o aviso para abrir no celular.
 - Depois de ver no espaço, o resultado vira **"Gostou dessa medida? Tente outras."** com régua de largura e altura (de 50 em 50 cm, até 18 m²; largura até 8 m, altura até 4 m).
 
+## Fluxo simplificado (26/12)
+- Sem capa para ninguém; a primeira tela tem "Faça seu orçamento de painel de LED" e a pergunta.
+- Tipo de projeto e prazo só com título. Prazo com 3 opções (`NECS`): "Imediato" e "Nos próximos dias" levam ao Kauan; "Mais pra frente" leva ao grupo. Para a planilha vão os nomes de antes (`pl`): Imediato, Na próxima semana, Sem previsão.
+- "Último passo" aparece no pedido do WhatsApp e a barra só enche no resultado.
+- Resultado: painel 3D, tamanho, modelo, valor e botão.
+- Rastreio do formulário (`t.js`): `form_apareceu`, `form_digitou`, `form_erro`, `form_whats_ok`, `form_pulou`.
+
 ## Arquivos 3D
 `ar/v13/i/<id>.usdz` (iPhone) e `ar/v13/a/<id>.gltf` (Android). O id diz o gabinete, a medida, a resolução e onde fica:
 - `f7x3_5-p` = fixo outdoor 1×1 (publicidade/vitrine), 7 × 3 m, P5, na parede. Sem sufixo = no chão; `-e` = totem com a estrutura e o poste do desenho do site (ilustrativo, a BSL não vende).
