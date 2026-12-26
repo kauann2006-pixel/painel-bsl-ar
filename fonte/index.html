@@ -1196,7 +1196,9 @@ const IAB=/Instagram|FBAN|FBAV|FBIOS|FB_IAB|FB4A|Barcelona|musical_ly|BytedanceW
 // AR no Android só para Samsung topo de linha: Galaxy S20 em diante (S, S FE, S Ultra), Note 10/20 e Z Fold/Flip
 const SAMSUNG_TOPO=m=>/SM-(S9\d\d|G9[89]\d|N9[78]\d|F[79]\d\d)/i.test(m||'');
 let MODELO=(UA.match(/SM-[A-Z0-9]+/i)||[''])[0];
-function arMode(){ // ql = AR do iPhone (Safari) · ios-hand = iPhone fora do Safari · sv = Android (visualizador AR do Google) · old · desk
+const AR_CAMERA=false; // 26/12: visualização pela câmera (AR) desligada a pedido do Kauan; fica só o painel 3D que gira na tela. true = liga de novo
+function arMode(){ // off = câmera desligada · ql = AR do iPhone (Safari) · ios-hand = iPhone fora do Safari · sv = Android (visualizador AR do Google) · old · desk
+  if(!AR_CAMERA) return 'off';
   if(IS_IOS){ const v=+((UA.match(/OS (\d+)_/)||[])[1]||99); if(v<13) return 'old';
     let ql=false; try{ ql=document.createElement('a').relList.supports('ar'); }catch(e){}
     return (ql&&!IAB)?'ql':'ios-hand'; }
@@ -1256,7 +1258,7 @@ function arBtn(s){
   if(s.totem) return `<button type="button" class="btn hb1 arb" id="arBtn" data-poste="1"><span>${xp?'Ver '+esc(medTxt(s))+' com poste':'Visualizar com poste em 3D'}</span>${ARR}</button><button type="button" class="btn ghost arb arb2" id="arBtn2" data-poste="0">Ver sem poste</button><p class="arnote">A estrutura e o poste aparecem só para você ver o painel na altura (2,6 m do chão). A BSL Light não vende a estrutura nem o poste.</p>`;
   return `<button type="button" class="btn hb1 arb" id="arBtn"><span>${xp?'Ver '+esc(medTxt(s))+' no seu espaço':'Visualizar no seu espaço em 3D'}</span>${ARR}</button>`; }
 function renderCTA(grupo){
-  const s=arSize(st.w,st.h), pode=s&&MODE!=='old'&&MODE!=='desk';
+  const s=arSize(st.w,st.h), pode=s&&MODE!=='off'&&MODE!=='old'&&MODE!=='desk';
   if(xp){ $('rtitle').textContent='Gostou dessa medida? Tente outras.'; syncX(); }
   if(!pode){
     renderCTA0(grupo);
@@ -1471,7 +1473,7 @@ if(window.BSL_DIRETO) go(1);
       if(o&&+o.w>0&&+o.h>0&&USOS.some(u=>u.id===o.u)){
         st.uso=o.u; st.cen=o.c; st.w=+o.w; st.h=+o.h; if(+o.d) st.d=+o.d; st.nec=o.n||undefined; if(o.si!=null) st.si=o.si; st.nome=String(o.nm||'').slice(0,30);
         resultado(); go(7); if(o.x) enterExplore();
-        if(fail) showFail(); else if(MODE==='ql'||MODE==='sv') openOverlay();
+        if(fail&&AR_CAMERA) showFail(); else if(MODE==='ql'||MODE==='sv') openOverlay();
       } }catch(e){ console.error(e); } } }
 }
 </script>

@@ -1,5 +1,7 @@
 # Orçamento BSL Light + painel no seu espaço (3D)
 
+> **26/12: visualização pela câmera (AR) desligada.** O site mostra só o painel 3D que gira na tela. Para ligar de novo: `AR_CAMERA=true` no `fonte/index.html` e gerar o site. O texto abaixo sobre AR vale para quando ela está ligada.
+
 Cópia do simulador de orçamento (bsl-light.vercel.app) com uma diferença: na tela do resultado, no lugar do botão do WhatsApp, aparece **Visualizar no seu espaço em 3D**.
 
 - **iPhone (Safari):** abre o AR do próprio iPhone. Dentro do Instagram/Facebook, a página tenta abrir no Safari sozinha; se não der, mostra como fazer (⋯ → Abrir no navegador externo).
