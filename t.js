@@ -70,12 +70,21 @@ function marcar(){const i=steps.findIndex(s=>s.classList.contains('on'));if(i<0)
   if(vistas.has(n))return;vistas.add(n);if(n>maxEtapa)maxEtapa=n;evt('etapa',n,Math.round(parseInt(n)/TOTAL*100)+'%');
   // o primeiro acesso já abre na tela 02: só conta como "iniciou" quem responde a primeira pergunta
   if(i===2||i===8)px('IniciouSimulacao');if(i===6||i===10)px('ChegouFormulario');
+  if(i===7&&vistas.has('07 Formulário')&&ldB&&!umaVez.has('apareceu'))form('pulou','contato já salvo');
   if(i===7||i===11){evt('enviou_form');flush()}}
 const mo=new MutationObserver(marcar);steps.forEach(s=>mo.observe(s,{attributes:true,attributeFilter:['class']}));marcar();
 
 // 3) Escolhas feitas no quiz (finalidade, projeto, necessidade)
 document.addEventListener('click',e=>{const b=e.target.closest('#opts .opt,#cens button,#cens .cen,#necs .opt,#evNecs .opt');if(!b)return;
   const t=(b.querySelector('b')||b).textContent.trim();const onde=b.closest('#opts')?'finalidade':b.closest('#necs,#evNecs')?'necessidade':'projeto';evt('escolha',onde,t)},true);
+
+// 3b) Formulário, passo a passo: apareceu, tocou, erro, WhatsApp ok, nome ok; e quem pulou porque já deixou contato antes
+const umaVez=new Set();const form=(p,v)=>{if(umaVez.has(p))return;umaVez.add(p);evt('form_'+p,'',v||'')};
+const ldB=document.getElementById('ldB'),fNome=document.getElementById('fNome'),fErr=document.getElementById('err');
+if(ldB)new MutationObserver(()=>{if(!ldB.hidden)form('apareceu')}).observe(ldB,{attributes:true,attributeFilter:['hidden']});
+if(fNome)new MutationObserver(()=>{if(!fNome.hidden)form('whats_ok')}).observe(fNome,{attributes:true,attributeFilter:['hidden']});
+if(fErr)new MutationObserver(()=>{if(fErr.textContent)form('erro',fErr.textContent)}).observe(fErr,{childList:true});
+const telF=document.getElementById('tel');if(telF)telF.addEventListener('input',()=>form('digitou'));
 
 // 4) Rolagem e tempo ativo
 const marcos=[25,50,75,90];

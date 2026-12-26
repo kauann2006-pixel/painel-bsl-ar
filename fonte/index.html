@@ -328,6 +328,7 @@ label[for=ms],label[for=d]{display:none!important}
 .iabDot{animation:iabp 1.2s ease-in-out infinite;transform-origin:center}@keyframes iabp{50%{transform:scale(1.18)}}
 .iabL{margin:0 0 8px;padding-left:22px;font:15px/1.45 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);text-align:left}.iabL li{margin:4px 0}
 #fig6 .tl,#hint6{display:none}
+#s6 .rfoot[hidden]{display:none} /* resultado enxuto: sem refazer e sem trocar WhatsApp */
 .res6.lk .spec,.res6.lk .cost,.res6.lk #redo,.res6.lk .xsz,.res6.lk .arnote{display:none}
 .res6 .rt{margin:12px 0 2px}
 /* tente outras medidas (depois de ver no espaço) */
@@ -429,9 +430,9 @@ label[for=ms],label[for=d]{display:none!important}
     <div class="fig rfig" id="fig6"><canvas id="cv6" aria-label="Seu painel em 3D, arraste para girar"></canvas><p class="hint" id="hint6">Arraste para girar</p><div class="tl"><b class="sz" id="rmodel"></b><small class="rl" id="rlinha"></small></div></div>
     <h2 id="rtitle" class="rt">Seu painel ideal</h2>
     <div class="spec" id="rtab"></div>
-    <div class="cost"><span>Valor estimado</span><b id="rprice"></b><small>Valor estimado dos painéis de LED. Estrutura metálica e instalação não estão inclusas nesse valor.</small></div>
+    <div class="cost"><span>Valor estimado</span><b id="rprice"></b></div>
     <div class="cta" id="cta"></div>
-    <div class="rfoot"><button class="btn link" id="redo">Refazer o quiz</button></div>
+    <div class="rfoot" hidden><button class="btn link" id="redo">Refazer o quiz</button></div>
   </section>
 
   <!-- Eventos / locadora: caminho curto, sem 3D e sem estimativa de valor -->
@@ -1106,7 +1107,7 @@ function resultado(){
   $('rtitle').textContent=(st.nome?st.nome+', este':'Este')+' é o seu painel';
   $('rmodel').textContent=m.n; $('rlinha').textContent='Modelo indicado · '+m.t;
   $('rprice').textContent=brl(lo)+' – '+brl(hi);
-  const cel=[['Finalidade',u.t,'w2'],['Tamanho',fmtM(st.w)+' × '+fmtM(st.h)+' m'],['Modelo',m.n],['Resolução',cols+'×'+rows+' px'],['Polegadas',Math.round(Math.hypot(st.w,st.h)/0.0254)+'"']];
+  const cel=[['Tamanho',fmtM(st.w)+' × '+fmtM(st.h)+' m'],['Modelo',m.n]]; // resultado enxuto: só tamanho e modelo
   $('rtab').innerHTML=cel.map(([a,b,k])=>`<div class="${k||''}"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('');
   const nec=NECS.find(x=>x.id===st.nec)||NECS[3];
   const msg=`Olá, Kauan! Fiz uma simulação pelo site.\n\nFinalidade: ${u.t} (${c.t})\nMedida: ${fmtM(st.w)} x ${fmtM(st.h)} m\nModelo: ${m.n} ${m.t}`;
