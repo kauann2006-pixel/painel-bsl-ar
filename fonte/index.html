@@ -660,7 +660,7 @@ $('opts').addEventListener('click',e=>{
   go(2);
 });
 function renderCens(){
-  $('cens').classList.toggle('list',CENS[uso().id].length>2);
+  $('cens').classList.add('list'); // sempre uma opção embaixo da outra
   $('cens').innerHTML = CENS[uso().id].map(c=>`<button class="cen${c.id===st.cen?' sel':''}" data-c="${c.id}"><span class="ph">${c.foto?`<img src="${esc(c.foto)}" alt="">`:`<svg viewBox="0 0 160 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${THUMB[c.id]}</svg>`}</span><span><b>${c.t}</b></span></button>`).join('');
 }
 $('cens').addEventListener('click',e=>{
